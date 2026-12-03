@@ -36,7 +36,9 @@ Coverage requires exchangeability within calibration groups. Synthetic dependenc
 
 ## 6. Empirical Benchmarks
 
-Measured evidence, environments, seeds, latency distributions and scaling results are retained under docs/evidence. Five seeds, 42–46, cover normal and stressed markets at 80/90/95% nominal confidence. Every baseline is reported separately; raw stress failures remain visible even when the production gate abstains. Cold execution measurements and any failed attempts are disclosed in README and the build evidence.
+On Temurin 17.0.17 Linux with four active processors, the fresh-clone offline cold run took 29.85 seconds. All 23 tests passed; the final full Maven suite took 35.993 seconds, including two complete deterministic demo runs and reviewer-data checks.
+
+Across seeds 42–46, ridge averaged 6.94 bp spread MAE and 0.414 clean-price MAE. At nominal 90%, raw normal price coverage was 98.67%, with 33.22% abstention. Normal seed 44 entirely abstained. Under stress, ridge raw coverage was zero and production abstained on every bond. These are synthetic results, not market evidence. Raw metrics, latency distributions and 1x/10x scaling are retained under docs/evidence.
 
 ## 7. Trade-offs & 10x Scalability
 

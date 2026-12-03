@@ -1,6 +1,6 @@
 # AI assistance audit
 
-Assistant: OpenAI Codex, GPT-6 family as identified by this session. Tools: Java/Maven/Git/Docker/GitHub CLI and connected GitHub tools; temporary Python scripts wrote or inspected files. Production valuation, simulation, evaluation and service logic are Java 17. Candidate must independently review and explain every algorithm; no claim is made that they already completed a live defense.
+Assistant: OpenAI Codex, GPT-6 family as identified by this session. Tools: Java/Maven/Git/Docker/GitHub CLI and connected GitHub tools; temporary Python and Node scripts wrote or inspected files. Browser preview was attempted but blocked by the environment; no visual browser check is claimed. Production valuation, simulation, evaluation and service logic are Java 17. Candidate must independently review and explain every algorithm; no claim is made that they already completed a live defense.
 
 The prior chat reported a partial Linux prototype and test numbers. Its ZIP was unavailable in this Windows workspace, so no prototype code or historical test claims were reused as evidence. Both requirement attachments were recovered from the referenced chat's local attachment paths.
 
@@ -26,6 +26,9 @@ The prior chat reported a partial Linux prototype and test numbers. Its ZIP was 
 
 | Residual folds split rows within a shared observation frame | Row-count blocks were out-of-fold but not strictly forward in time within the same frame | Group folds by snapshot time and fit only on strictly earlier frames; rerun five-seed calibration and stress-gate tests. |
 | Model version omitted contract/features and results omitted full policy | Changing static metadata could leave the version identifier unchanged; dynamic replay lacked policy material | Hash full training/calibration contracts and feature vectors, retain policy in results, and rebuild features in Certificate.replay. |
+| Price and spread evaluation used different government benchmark definitions | Latent credit spread alone omitted the fitted-curve residual used by the predictor | Express oracle spread relative to the fitted benchmark and independently count exact-repriced price coverage; the equality regression passes. |
+| Reviewer report drew zero reliability points without truth | Empty metrics were mapped to numerical zero | Render coverage unavailable and test the actual reviewer CSV path. |
+| Extreme numerical prices could underflow to zero or lie outside the yield bracket | IEEE range limits were not explicit | Reject numerical underflow and unbracketed target prices with typed errors; add extreme-value regressions. |
 
 ## Limits and reporting discipline
 

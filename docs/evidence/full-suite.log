@@ -1,0 +1,326 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] challenge                                                          [pom]
+[INFO] core                                                               [jar]
+[INFO] engine                                                             [jar]
+[INFO] simulation                                                         [jar]
+[INFO] eval                                                               [jar]
+[INFO] cli                                                                [jar]
+[INFO] service                                                            [jar]
+[INFO] 
+[INFO] -------------------------< io.yubi:challenge >--------------------------
+[INFO] Building challenge 1.0.0                                           [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ challenge ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] ----------------------------< io.yubi:core >----------------------------
+[INFO] Building core 1.0.0                                                [2/7]
+[INFO]   from src\core\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ core ---
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\core\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ core ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 5 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\core\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ core ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ core ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[INFO] Running io.yubi.core.PricerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.772 s -- in io.yubi.core.PricerTest
+[INFO] Running io.yubi.core.SchedulePropertyTest
+timestamp = 2026-12-04T01:22:21.732603100, SchedulePropertyTest:increasingSchedule = 
+                              |-----------------------jqwik-----------------------
+tries = 40                    | # of calls to property
+checks = 40                   | # of not rejected calls
+generation = EXHAUSTIVE       | parameters are exhaustively generated
+after-failure = SAMPLE_FIRST  | try previously failed sample, then previous seed
+when-fixed-seed = ALLOW       | fixing the random seed is allowed
+edge-cases#mode = MIXIN       | edge cases are mixed in
+edge-cases#total = 0          | # of all combined edge cases
+edge-cases#tried = 0          | # of edge cases tried in current run
+seed = 42                     | random seed to reproduce generated values
+
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.215 s -- in io.yubi.core.SchedulePropertyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ core ---
+[INFO] Building jar: C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\core\target\core-1.0.0.jar
+[INFO] 
+[INFO] ---------------------------< io.yubi:engine >---------------------------
+[INFO] Building engine 1.0.0                                              [3/7]
+[INFO]   from src\engine\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ engine ---
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ engine ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\engine\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ engine ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 8 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ engine ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\engine\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ engine ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ engine ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[INFO] Running io.yubi.engine.UncertaintyTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.014 s -- in io.yubi.engine.UncertaintyTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ engine ---
+[INFO] Building jar: C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\engine\target\engine-1.0.0.jar
+[INFO] 
+[INFO] -------------------------< io.yubi:simulation >-------------------------
+[INFO] Building simulation 1.0.0                                          [4/7]
+[INFO]   from src\simulation\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ simulation ---
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ simulation ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\simulation\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ simulation ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ simulation ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\simulation\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ simulation ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ simulation ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ simulation ---
+[INFO] Building jar: C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\simulation\target\simulation-1.0.0.jar
+[INFO] 
+[INFO] ----------------------------< io.yubi:eval >----------------------------
+[INFO] Building eval 1.0.0                                                [5/7]
+[INFO]   from src\eval\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ eval ---
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ eval ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\eval\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ eval ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ eval ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\eval\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ eval ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ eval ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[INFO] Running io.yubi.eval.EngineTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.770 s -- in io.yubi.eval.EngineTest
+[INFO] Running io.yubi.eval.SubmissionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in io.yubi.eval.SubmissionTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ eval ---
+[INFO] Building jar: C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\eval\target\eval-1.0.0.jar
+[INFO] 
+[INFO] ----------------------------< io.yubi:cli >-----------------------------
+[INFO] Building cli 1.0.0                                                 [6/7]
+[INFO]   from src\cli\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ cli ---
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ cli ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\cli\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ cli ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ cli ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\cli\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ cli ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ cli ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[INFO] Running io.yubi.cli.PipelineTest
+{"phase":"experiment","seed":42,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":42,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":43,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":43,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":44,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":44,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":45,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":45,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":46,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":46,"selected":"ridge","stress":true}
+{"phase":"complete","report":"C:\\Users\\Aayush Tiwari\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{ded08ead-d1d3-4ac9-be5f-de1e6cd95af7}\\Temp\\junit-16930851813887457925\\first\\report.html","seconds":6.4809901}
+{"phase":"experiment","seed":42,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":42,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":43,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":43,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":44,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":44,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":45,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":45,"selected":"ridge","stress":true}
+{"phase":"experiment","seed":46,"selected":"ridge","stress":false}
+{"phase":"experiment","seed":46,"selected":"ridge","stress":true}
+{"phase":"complete","report":"C:\\Users\\Aayush Tiwari\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{ded08ead-d1d3-4ac9-be5f-de1e6cd95af7}\\Temp\\junit-16930851813887457925\\second\\report.html","seconds":4.7278366}
+{"phase":"complete","report":"C:\\Users\\Aayush Tiwari\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{ded08ead-d1d3-4ac9-be5f-de1e6cd95af7}\\Temp\\junit-16930851813887457925\\review\\report.html","seconds":0.800485301}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.21 s -- in io.yubi.cli.PipelineTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ cli ---
+[INFO] Building jar: C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\cli\target\cli-1.0.0.jar
+[INFO] 
+[INFO] --- shade:3.6.0:shade (default) @ cli ---
+[INFO] Including io.yubi:eval:jar:1.0.0 in the shaded jar.
+[INFO] Including io.yubi:engine:jar:1.0.0 in the shaded jar.
+[INFO] Including io.yubi:core:jar:1.0.0 in the shaded jar.
+[INFO] Including io.yubi:simulation:jar:1.0.0 in the shaded jar.
+[WARNING] cli-1.0.0.jar, core-1.0.0.jar, engine-1.0.0.jar, eval-1.0.0.jar, simulation-1.0.0.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\cli\target\cli-1.0.0.jar with C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\cli\target\cli-1.0.0-shaded.jar
+[INFO] 
+[INFO] --------------------------< io.yubi:service >---------------------------
+[INFO] Building service 1.0.0                                             [7/7]
+[INFO]   from src\service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- enforcer:3.5.0:enforce (default) @ service ---
+[INFO] Rule 1: org.apache.maven.enforcer.rules.dependency.RequireReleaseDeps passed
+[INFO] Rule 2: org.apache.maven.enforcer.rules.dependency.BanDynamicVersions passed
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ service ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ service ---
+[INFO] skip non existing resourceDirectory C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ service ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ service ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ service ---
+[INFO] Building jar: C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\service\target\service-1.0.0.jar
+[INFO] 
+[INFO] --- spring-boot:3.4.1:repackage (default) @ service ---
+[INFO] Replacing main artifact C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\service\target\service-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\Aayush Tiwari\Documents\Codex\2026-12-03\referenced-chatgpt-conversation-this-is-an\outputs\yubi-challenge-aayush-tiwari\src\service\target\service-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for challenge 1.0.0:
+[INFO] 
+[INFO] challenge .......................................... SUCCESS [  0.876 s]
+[INFO] core ............................................... SUCCESS [  6.652 s]
+[INFO] engine ............................................. SUCCESS [  4.813 s]
+[INFO] simulation ......................................... SUCCESS [  0.410 s]
+[INFO] eval ............................................... SUCCESS [  6.141 s]
+[INFO] cli ................................................ SUCCESS [ 14.364 s]
+[INFO] service ............................................ SUCCESS [  2.573 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  35.993 s
+[INFO] Finished at: 2026-12-04T01:22:50+05:30
+[INFO] ------------------------------------------------------------------------

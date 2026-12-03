@@ -14,11 +14,11 @@ make run
 
 This builds, runs five normal and five stressed experiments, writes `out/report.html`, canonical `out/results.json`, `out/benchmarks.json`, `out/timings.json` and `out/make-timings.json`, then exits. The HTML has no CDN or server requirement. Runtime networking is disabled. The image defaults to a non-root user; Make maps host UID/GID for writable Linux bind mounts.
 
-**Measured offline cold build plus demo: 79.30 seconds**, with pre-pulled bases and no Docker layer cache. The exact clean-checkout Make check is retained under `docs/evidence`. Host: Intel i5-11300H, 8 logical processors, Windows 11, Docker Desktop/WSL2, approximately 3.7 GiB container memory. Container: Temurin 17.0.17+10. Host load affects timings.
+**Measured offline cold build plus demo: 29.85 seconds**, with pre-pulled bases and no Docker layer cache. The exact clean-checkout Make check is retained under `docs/evidence`. Host: Intel i5-11300H, 8 logical processors, Windows 11, Docker Desktop/WSL2, approximately 3.7 GiB container memory. Container: Temurin 17.0.17+10. Host load affects timings.
 
 An initial online build exceeded the limit: dependency preparation took 289.7 seconds; a smaller online build still took 215.79 seconds overall. The final build verifies and unpacks a **55,248,022-byte versioned build-tool archive**, resolves offline, then compiles offline. This source-controlled bundle is not an assumed warm Docker layer or host cache. Its size is an explicit reproducibility trade-off. `docs/BUILD_TOOL_INVENTORY.md` lists artifacts; POMs and embedded notices are preserved. No third-party runtime library enters the batch JAR. Spring and test libraries stay outside the container path.
 
-Images are pinned by exact tag and verified OCI index digest. Maven Wrapper 3.3.2 pins Maven 3.9.9 and its distribution SHA-256. Java 17 is enforced. The Windows wrapper has a documented quoted-path fix.
+The measured faster default reuses the JDK image for runtime; a separate JRE comparison is retained in the evidence. Images are pinned by exact tag and verified OCI index digest. Maven Wrapper 3.3.2 pins Maven 3.9.9 and its distribution SHA-256. Java 17 is enforced. The Windows wrapper has a documented quoted-path fix.
 
 ## Architecture and data flow
 
@@ -57,7 +57,7 @@ Prices are per 100 face; rates are decimals. Annual/semiannual/quarterly schedul
 
 Negative yields are supported above minus coupon frequency. Settlement on a coupon date is ex that coupon; at/after maturity is rejected. If 30/360 collapses positive remaining calendar time to zero, actual/reference days and matching accrued complement preserve positive discount time. This explicit exception is not universal Excel equivalence.
 
-The double pricer is checked against DECIMAL128 log/exp discounting on 10,000 seeded bonds. High precision is rounded and shares schedules; an independent day-by-day coupon-date enumeration also checks the reference example. R1 has 20 payments, accrued 1.4375 and clean price 94.63436162 within 5e-9. Sources: [Microsoft PRICE](https://support.microsoft.com/en-us/excel/functions/price-function), [Microsoft YIELD](https://support.microsoft.com/en-us/excel/functions/yield-function). Extra R2 decimals are independently calculated, not quoted from Microsoft's rounded input.
+The double pricer is checked against DECIMAL128 log/exp discounting on 10,000 seeded bonds. High precision is rounded and shares schedules; an independent day-by-day coupon-date enumeration also checks the reference example. R1 has 20 payments, accrued 1.4375 and clean price 94.63436162 within 5e-9. Sources: [Microsoft PRICE](https://support.microsoft.com/en-us/excel/functions/price-function), [Microsoft YIELD](https://support.microsoft.com/en-us/excel/functions/yield-function). The high-precision reference figures are independently calculated; Microsoft supplies the parameters and rounded illustrations.
 
 Nelson-Siegel fitting profiles bounded tau values and solves linear betas, replacing a general nonlinear optimizer. Spread is matched-maturity yield spread, not Z-spread/OAS. Models use asinh(spread/0.01), with moment-estimated hierarchical pooling, Cholesky ridge and subject-excluding kNN capped at 4,000 candidates. Separate chronological validation selects the model; test truth never does.
 
@@ -77,7 +77,7 @@ Example: `B1,ISS1,3,INFRA,true,500,2023-01-01,2030-01-01,0.08,2,US_30_360,false`
 
 Times are ISO-8601 UTC instants. TRADE/QUOTE values are yields, RATING values are ordinal integers 1–10, and CURVE uses tenor-in-years as bondId with yield as value. Non-trade volume may be zero. Corrections retain logical IDs and increment revision with actual knowledge time. Arbitrary sectors pool into the non-FINANCE/non-INFRA indicator category.
 
-Seed-42 normal inputs are retained under `out/sample`; other experiments get separate folders. After local packaging, use `java -jar src/cli/target/cli-1.0.0.jar valuate --input <dir> --asof <UTC-instant> --out <dir>`, or pass those arguments to the Docker image with mounted directories. `simulate`, `evaluate` and `report` are also available; report regenerates the evaluation report. `serve` directs to the optional service build.
+Seed-42 normal inputs are retained under `out/sample`; other experiments get separate folders. After local packaging, use `java -jar src/cli/target/cli-1.0.0.jar valuate --input <dir> --asof <UTC-instant> --out <dir>`, or pass those arguments to the Docker image with mounted directories. `simulate`, `evaluate` and `report` are also available; report regenerates the evaluation report. `serve` starts the optional service after its profile has been packaged.
 
 Feature frames are asOf minus 150/120/90 days for training, minus 60 for selection and minus 30 for calibration. Observed labels arrive the following day and must be known within seven days. Review data needs these historical labels and at least four government tenors. Insufficient history returns a typed error rather than invented labels. Non-live instruments are explicitly excluded.
 

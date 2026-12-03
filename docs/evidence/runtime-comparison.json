@@ -1,0 +1,6 @@
+{
+  "totalSeconds": 23.1433599,
+  "exit": 0,
+  "baseImages": "pre-pulled",
+  "variant": "reuse JDK for runtime"
+}

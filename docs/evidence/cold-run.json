@@ -1,0 +1,6 @@
+{
+  "totalWallSeconds": 29.8475676,
+  "exit": 0,
+  "sourceCommit": "1661c254a2fbcd681cb9ae16d1ac61c9e98bdf83",
+  "conditions": "fresh clone; no build-layer cache; build and runtime network disabled; base pre-pulled; four active processors"
+}
