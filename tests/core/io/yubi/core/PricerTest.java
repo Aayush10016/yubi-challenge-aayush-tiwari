@@ -39,6 +39,8 @@ class PricerTest {
     var f=Pricer.flows(bond(LocalDate.of(2010,11,15),0,2),LocalDate.of(2008,11,15));
     assertEquals(100/Math.pow(1.05,4),Pricer.clean(f,0.1),1e-12);assertEquals(0,f.accrued());
     assertThrows(IllegalArgumentException.class,()->Pricer.clean(f,Double.NaN));
+    assertThrows(IllegalArgumentException.class,()->Pricer.clean(f,1e300));
+    assertThrows(IllegalArgumentException.class,()->Pricer.yield(f,1e300));
     var par=Pricer.flows(bond(LocalDate.of(2010,11,15),0.06,2),LocalDate.of(2008,11,15));assertEquals(100,Pricer.clean(par,0.06),1e-10);
   }
   @Test void februaryEomAndAdjustments() {

@@ -20,5 +20,8 @@ class PipelineTest {
     String html=Files.readString(first.resolve("report.html"));
     assertTrue(html.contains("Coverage vs abstention"));assertTrue(html.contains("aria-label"));
     assertTrue(Files.exists(first.resolve("benchmarks.json")));assertTrue(Files.exists(first.resolve("timings.json")));
+    Path review=directory.resolve("review");
+    Main.main(new String[]{"valuate","--input",first.resolve("sample").toString(),"--out",review.toString()});
+    assertTrue(Files.readString(review.resolve("report.html")).contains("Coverage unavailable"));
   }
 }

@@ -185,6 +185,8 @@ public final class Report {
   }
 
   private static String reliability(List<Experiment.Metric> metrics) {
+    if (metrics.isEmpty())
+      return "<p>Coverage unavailable: no evaluation truth was supplied for reviewer data.</p>";
     StringBuilder s =
         new StringBuilder(
             "<svg viewBox='0 0 650 300' role='img' aria-label='Nominal versus observed coverage'><path d='M60 20 V250 H620 M60 250 L620 20' fill='none' stroke='#52708c'/><text x='250' y='290' fill='#a4b6cd'>Nominal coverage: 80%, 90%, 95%</text><text x='65' y='18' fill='#a4b6cd'>Observed coverage</text>");

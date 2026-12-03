@@ -90,6 +90,7 @@ public final class Pricer {
     double base = 1 + yield / f.frequency(), sum = 0;
     for (int i = 0; i < f.amounts.length; i++) sum += f.amounts[i] * Math.pow(base, -f.periods[i]);
     if (!Double.isFinite(sum)) throw new IllegalArgumentException("PRICE_OVERFLOW");
+    if (sum <= 0) throw new IllegalArgumentException("PRICE_UNDERFLOW");
     return sum;
   }
 
@@ -101,6 +102,11 @@ public final class Pricer {
     if (!Double.isFinite(price) || price + f.accrued() <= 0)
       throw new IllegalArgumentException("INVALID_PRICE");
     double lo = -f.frequency() + 1e-9, hi = 1;
+    try {
+      if (clean(f, lo) < price) throw new IllegalArgumentException("YIELD_OUTSIDE_BRACKET");
+    } catch (IllegalArgumentException range) {
+      if (!"PRICE_OVERFLOW".equals(range.getMessage())) throw range;
+    }
     while (clean(f, hi) > price && hi < 1e12) hi *= 2;
     if (clean(f, hi) > price) throw new IllegalArgumentException("YIELD_OUTSIDE_BRACKET");
     double x = 0.05;
