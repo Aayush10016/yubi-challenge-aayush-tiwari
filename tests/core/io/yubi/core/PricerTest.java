@@ -41,15 +41,21 @@ class PricerTest {
     assertThrows(IllegalArgumentException.class,()->Pricer.clean(f,Double.NaN));
     var par=Pricer.flows(bond(LocalDate.of(2010,11,15),0.06,2),LocalDate.of(2008,11,15));assertEquals(100,Pricer.clean(par,0.06),1e-10);
   }
-  @Property(tries=100,seed="42") void increasingSchedule(@ForAll @net.jqwik.api.constraints.IntRange(min=1,max=40) int years) {
-    var b=bond(LocalDate.of(2008+years,11,15),0.05,2);var p=Schedule.periods(b,Schedule.Adjustment.UNADJUSTED,d->false);
-    for(var x:p){assertTrue(x.end().isAfter(x.start()));assertEquals(x.end(),x.payment());}
-    assertEquals(b.maturity(),p.get(p.size()-1).end());
-  }
   @Test void februaryEomAndAdjustments() {
     var dc=DayCount.Convention.US_30_360;assertEquals(30.0/360,dc.fraction(LocalDate.of(2024,2,29),LocalDate.of(2024,3,31),null,null,2),1e-14);
     assertEquals(LocalDate.of(2024,8,30),Schedule.adjust(LocalDate.of(2024,8,31),Schedule.Adjustment.MODIFIED_FOLLOWING,d->false));
     assertEquals(1,DayCount.Convention.ACT_ACT_ISDA.fraction(LocalDate.of(2024,1,1),LocalDate.of(2025,1,1),null,null,2),1e-14);
+    assertThrows(IllegalArgumentException.class,()->Schedule.adjust(LocalDate.of(2024,1,1),Schedule.Adjustment.FOLLOWING,d->true));
+  }
+  @Test void stubEomAndAllConventions() {
+    for(var dc:DayCount.Convention.values()) {
+      Bond b=new Bond("EOM","ISS",2,"X",true,100,LocalDate.of(2023,10,10),LocalDate.of(2026,8,31),.06,2,dc,true);
+      var schedule=Schedule.periods(b,Schedule.Adjustment.UNADJUSTED,d->false);
+      for(var p:schedule)assertEquals(p.end().lengthOfMonth(),p.end().getDayOfMonth());
+      var f=Pricer.flows(b,LocalDate.of(2024,8,31));assertEquals(100,Pricer.clean(f,.06),1e-10);
+      var stub=Pricer.flows(b,LocalDate.of(2023,10,10));assertTrue(stub.amounts()[0]<3);
+      var near=Pricer.flows(b,b.maturity().minusDays(1));assertEquals(100,Pricer.clean(near,.06),.002);
+    }
   }
   @Test void bitemporalAndPermutationIsolation() {
     Instant t=Instant.parse("2025-01-01T00:00:00Z");

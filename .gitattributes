@@ -2,3 +2,5 @@
 mvnw text eol=lf
 Makefile text eol=lf
 *.java text eol=lf
+*.sha256 text eol=lf
+*.tar.gz binary

@@ -31,9 +31,10 @@ class EngineTest {
   @Test void permutationThreadsAndAtomicSwaps() throws Exception {
     var engine=new Valuator(fitted.state());var policy=Valuator.Policy.defaults();var expected=engine.batch(fitted.test(),policy,1);
     List<Features.Row> shuffled=new ArrayList<>(fitted.test());Collections.shuffle(shuffled,new Random(42));assertEquals(expected,engine.batch(shuffled,policy,4));
+    var s=fitted.state();var other=new Valuator.State(s.model(),s.difficulty(),s.calibration(),s.curve(),s.version()+"-B",s.mean(),s.sd(),s.precision(),s.oodThreshold(),s.drift());var expectedB=new Valuator(other).batch(shuffled,policy,1);
     var pool=Executors.newFixedThreadPool(4);try{
-      List<Future<?>> tasks=new ArrayList<>();for(int t=0;t<3;t++)tasks.add(pool.submit(()->{for(int i=0;i<50;i++)assertEquals(expected,engine.batch(shuffled,policy,1));}));
-      tasks.add(pool.submit(()->{for(int i=0;i<1000;i++)engine.replace(fitted.state());}));for(var f:tasks)f.get();
+      List<Future<?>> tasks=new ArrayList<>();for(int t=0;t<3;t++)tasks.add(pool.submit(()->{for(int i=0;i<50;i++){var actual=engine.batch(shuffled,policy,1);assertTrue(actual.equals(expected)||actual.equals(expectedB));}}));
+      tasks.add(pool.submit(()->{for(int i=0;i<1000;i++)engine.replace(i%2==0?other:fitted.state());}));for(var f:tasks)f.get();
     }finally{pool.shutdownNow();}
   }
   @Test void futureFactsCannotChangeFeatures(){var r=fitted.test().get(0);var future=new Ledger.Fact("EVIL",0,r.bond().id(),Ledger.Kind.TRADE,Market.at(179),Market.at(190),1.0,5);var snapshot=input.ledger().append(future).asOf(Market.at(180));assertEquals(r,Features.of(r.bond(),input.bonds(),snapshot,fitted.state().curve()));}
@@ -50,4 +51,6 @@ class EngineTest {
     }
   }
   @Test void demoFitTimeBound(){long t=System.nanoTime();Experiment.fit(input);assertTrue((System.nanoTime()-t)/1e9<60);}
+  @Test void observedDriftForcesAbstentionAcrossFiveSeeds(){for(long seed=42;seed<47;seed++){var m=Market.generate(seed,180,true);var f=Experiment.fit(new Csv.Input(m.bonds(),new Ledger(m.facts())));assertTrue(f.state().drift(),"seed "+seed);for(var row:f.test()){var v=Valuator.value(f.state(),row,Valuator.Policy.defaults());assertEquals("ABSTAIN",v.status());assertTrue(v.reasons().contains("DRIFT_RECALIBRATION_REQUIRED"));assertTrue(Double.isNaN(v.point()));}}}
+  @Test void fittedStatePermutationInvariance(){List<Models.Example> train=new ArrayList<>(fitted.training());Collections.shuffle(train,new Random(99));var other=Valuator.train(fitted.selected(),train,fitted.calibration(),fitted.state().curve());assertEquals(fitted.state().version(),other.version());for(var row:fitted.test())assertEquals(Valuator.value(fitted.state(),row,Valuator.Policy.defaults()),Valuator.value(other,row,Valuator.Policy.defaults()));}
 }

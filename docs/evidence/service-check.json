@@ -1,0 +1,12 @@
+{
+  "Health": "UP",
+  "FirstStatus": "VALUED",
+  "SecondStatus": "VALUED",
+  "Nested": true,
+  "CertificateLength": 64,
+  "ReadMatches": true,
+  "AbstainStatus": "ABSTAIN",
+  "AbstainPointIsNull": true,
+  "InvalidAlphaHttp": 400,
+  "MissingIdHttp": 400
+}
