@@ -70,6 +70,8 @@ public final class Valuator {
       double lower,
       double upper,
       double yield,
+      double yieldLower,
+      double yieldUpper,
       double spread,
       double spreadLower,
       double spreadUpper,
@@ -95,6 +97,10 @@ public final class Valuator {
           + Double.toHexString(upper)
           + "|"
           + Double.toHexString(yield)
+          + "|"
+          + Double.toHexString(yieldLower)
+          + "|"
+          + Double.toHexString(yieldUpper)
           + "|"
           + Double.toHexString(spread)
           + "|"
@@ -275,6 +281,8 @@ public final class Valuator {
             lo,
             hi,
             yield,
+            yield - w,
+            yield + w,
             spread,
             spread - w,
             spread + w,
@@ -302,6 +310,8 @@ public final class Valuator {
         lo,
         hi,
         yield,
+        yield - w,
+        yield + w,
         spread,
         spread - w,
         spread + w,

@@ -18,6 +18,7 @@ public final class Features {
       double age,
       int count30,
       int count90,
+      double volume30,
       double volume90,
       double comparableMedian,
       int comparables,
@@ -32,6 +33,9 @@ public final class Features {
         Math.log1p(bond.size()) / 20,
         Math.min(age, 365) / 365,
         Math.log1p(count90) / 5,
+        Math.log1p(count30) / 5,
+        Math.log1p(volume30) / 10,
+        Math.log1p(volume90) / 10,
         bond.secured() ? 1 : 0,
         lastSpread,
         comparableMedian,
@@ -55,7 +59,7 @@ public final class Features {
     for (Bond b : universe) bonds.put(b.id(), b);
     Map<String, Ledger.Fact> latest = new TreeMap<>();
     int c30 = 0, c90 = 0;
-    double volume = 0;
+    double volume = 0, volume30 = 0;
     int rating = bond.rating();
     Instant ratingAt = Instant.MIN;
     Ledger.Fact quote = null;
@@ -77,7 +81,10 @@ public final class Features {
         latest.put(f.bondId(), f);
       double age = Duration.between(f.eventTime(), snapshot.time()).toSeconds() / 86400.0;
       if (f.bondId().equals(bond.id())) {
-        if (age <= 30) c30++;
+        if (age <= 30) {
+          c30++;
+          volume30 += f.volume();
+        }
         if (age <= 90) {
           c90++;
           volume += f.volume();
@@ -87,7 +94,10 @@ public final class Features {
     List<Double> peers = new ArrayList<>(), issuer = new ArrayList<>(), all = new ArrayList<>();
     for (var e : latest.entrySet()) {
       Bond other = bonds.get(e.getKey());
-      if (other == null || other.id().equals(bond.id())) continue;
+      if (other == null
+          || other.id().equals(bond.id())
+          || other.issue().isAfter(date)
+          || !other.maturity().isAfter(date)) continue;
       double age =
           Duration.between(e.getValue().eventTime(), snapshot.time()).toSeconds() / 86400.0;
       if (age > 90) continue;
@@ -99,7 +109,8 @@ public final class Features {
           && other.sector().equals(bond.sector())
           && Math.abs(years - maturity) < 5) peers.add(spread);
     }
-    double pooled = median(all, 0.02), comp = median(peers, pooled);
+    // Zero is only an absent-feature placeholder; zero peer support forces production abstention.
+    double pooled = median(all, 0), comp = peers.size() >= 3 ? median(peers, pooled) : pooled;
     Ledger.Fact last = latest.get(bond.id());
     double age =
         last == null
@@ -114,10 +125,11 @@ public final class Features {
         age,
         c30,
         c90,
+        volume30,
         volume,
         comp,
         peers.size(),
-        median(issuer, comp),
+        issuer.size() >= 2 ? median(issuer, comp) : comp,
         quote == null ? comp : quote.value() - curve.yield(maturity));
   }
 

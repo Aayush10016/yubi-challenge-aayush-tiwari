@@ -38,7 +38,15 @@ class EngineTest {
     }finally{pool.shutdownNow();}
   }
   @Test void futureFactsCannotChangeFeatures(){var r=fitted.test().get(0);var future=new Ledger.Fact("EVIL",0,r.bond().id(),Ledger.Kind.TRADE,Market.at(179),Market.at(190),1.0,5);var snapshot=input.ledger().append(future).asOf(Market.at(180));assertEquals(r,Features.of(r.bond(),input.bonds(),snapshot,fitted.state().curve()));}
-  @Test void policyEvidenceMonotonicity(){for(var row:fitted.test()){var a=Valuator.value(fitted.state(),row,new Valuator.Policy(.1,20,3,180,8));var b=Valuator.value(fitted.state(),row,new Valuator.Policy(.1,10,1,365,16));if(a.status().equals("VALUED"))assertEquals("VALUED",b.status());}}
+  @Test void policyEvidenceMonotonicity(){
+    for(var row:fitted.test()){var a=Valuator.value(fitted.state(),row,new Valuator.Policy(.1,20,3,180,8));var b=Valuator.value(fitted.state(),row,new Valuator.Policy(.1,10,1,365,16));if(a.status().equals("VALUED"))assertEquals("VALUED",b.status());}
+    var state=fitted.state();var bond=input.bonds().get(0);var snapshot=input.ledger().asOf(Market.at(180));
+    var before=Features.of(bond,input.bonds(),snapshot,state.curve());var fixedPolicy=new Valuator.Policy(.1,10,3,180,1e9);
+    assertEquals("ABSTAIN",Valuator.value(state,before,fixedPolicy).status());
+    var observation=new Ledger.Fact("CONTROLLED_NEW_EVIDENCE",0,bond.id(),Ledger.Kind.TRADE,Market.at(180),Market.at(180),state.curve().yield(before.maturity())+state.model().predict(before),10);
+    var after=Features.of(bond,input.bonds(),input.ledger().append(observation).asOf(Market.at(180)),state.curve());
+    assertEquals("VALUED",Valuator.value(state,after,fixedPolicy).status());
+  }
   @Test void csvRoundTripAndTypedErrors() throws Exception {Path dir=Files.createTempDirectory("yubi-csv");try{var m=Market.generate(42,20,false);Csv.write(dir,m.bonds(),m.facts());var reloaded=Csv.read(dir);assertEquals(m.bonds(),reloaded.bonds());assertEquals(new Ledger(m.facts()).asOf(Market.at(180)),reloaded.ledger().asOf(Market.at(180)));Files.writeString(dir.resolve("bonds.csv"),"bad\n");assertThrows(Csv.InvalidInput.class,()->Csv.read(dir));}finally{try(var paths=Files.walk(dir)){for(Path p:paths.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}}}
   @Test void binomialBandOnExchangeableScoresFiveSeeds(){
     // Isolate the statistical invariant under its actual assumptions. Shifted market coverage is measured, not asserted as guaranteed.
@@ -50,6 +58,7 @@ class EngineTest {
       double extra=z*Math.sqrt(.9*.1/1000);assertTrue(.9>=center-half-extra&&.9<=center+half+extra);
     }
   }
+  @Test void oracleCoverageMatchesAfterExactRepricing(){for(var m:Experiment.score(input,new TruthStore(42,false),42,false,fitted))assertEquals(m.coverage(),m.priceCoverage(),0);}
   @Test void demoFitTimeBound(){long t=System.nanoTime();Experiment.fit(input);assertTrue((System.nanoTime()-t)/1e9<60);}
   @Test void observedDriftForcesAbstentionAcrossFiveSeeds(){for(long seed=42;seed<47;seed++){var m=Market.generate(seed,180,true);var f=Experiment.fit(new Csv.Input(m.bonds(),new Ledger(m.facts())));assertTrue(f.state().drift(),"seed "+seed);for(var row:f.test()){var v=Valuator.value(f.state(),row,Valuator.Policy.defaults());assertEquals("ABSTAIN",v.status());assertTrue(v.reasons().contains("DRIFT_RECALIBRATION_REQUIRED"));assertTrue(Double.isNaN(v.point()));}}}
   @Test void fittedStatePermutationInvariance(){List<Models.Example> train=new ArrayList<>(fitted.training());Collections.shuffle(train,new Random(99));var other=Valuator.train(fitted.selected(),train,fitted.calibration(),fitted.state().curve());assertEquals(fitted.state().version(),other.version());for(var row:fitted.test())assertEquals(Valuator.value(fitted.state(),row,Valuator.Policy.defaults()),Valuator.value(other,row,Valuator.Policy.defaults()));}

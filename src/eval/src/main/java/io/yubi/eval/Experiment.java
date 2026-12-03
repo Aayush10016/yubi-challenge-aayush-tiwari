@@ -31,6 +31,7 @@ public final class Experiment {
       double priceMae,
       double priceRmse,
       double coverage,
+      double priceCoverage,
       double width,
       double winkler,
       double pinball,
@@ -70,6 +71,7 @@ public final class Experiment {
             pm = 0,
             ps = 0,
             hit = 0,
+            priceHit = 0,
             width = 0,
             winkler = 0,
             pinball = 0,
@@ -77,7 +79,10 @@ public final class Experiment {
             acceptedHit = 0;
         Map<String, double[]> groups = new TreeMap<>();
         for (Features.Row r : fitted.test()) {
-          double actual = truth.spread(r.bond(), 180),
+          double benchmark = state.curve().yield(r.maturity());
+          double actualYield =
+              Market.government(180, r.bond(), stress) + truth.spread(r.bond(), 180);
+          double actual = actualYield - benchmark,
               prediction = state.model().predict(r),
               error = prediction - actual;
           mae += Math.abs(error);
@@ -88,13 +93,13 @@ public final class Experiment {
           boolean covered = actual >= lo && actual <= hi;
           hit += covered ? 1 : 0;
           var flows = Pricer.flows(r.bond(), Market.START.plusDays(180));
-          double benchmark = state.curve().yield(r.maturity());
-          double actualP = Pricer.clean(flows, Market.government(180, r.bond(), stress) + actual),
+          double actualP = Pricer.clean(flows, actualYield),
               predictionP = Pricer.clean(flows, benchmark + prediction);
           pm += Math.abs(predictionP - actualP);
           ps += Math.pow(predictionP - actualP, 2);
           double lowerP = Pricer.clean(flows, benchmark + hi),
               upperP = Pricer.clean(flows, benchmark + lo);
+          priceHit += actualP >= lowerP && actualP <= upperP ? 1 : 0;
           width += upperP - lowerP;
           winkler +=
               upperP
@@ -126,6 +131,7 @@ public final class Experiment {
                 pm / n,
                 Math.sqrt(ps / n),
                 hit / n,
+                priceHit / n,
                 width / n,
                 winkler / n,
                 pinball / n,
@@ -149,7 +155,10 @@ public final class Experiment {
         var r = Valuator.value(fitted.state(), row, new Valuator.Policy(.1, 20, 3, age, 8));
         if (r.status().equals("VALUED")) {
           accepted++;
-          double actual = truth.spread(row.bond(), 180);
+          double actual =
+              Market.government(180, row.bond(), truth.stress())
+                  + truth.spread(row.bond(), 180)
+                  - fitted.state().curve().yield(row.maturity());
           if (actual >= r.spreadLower() && actual <= r.spreadUpper()) covered++;
         }
       }
