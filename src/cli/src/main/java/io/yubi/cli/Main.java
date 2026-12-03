@@ -11,7 +11,22 @@ import java.util.*;
 public final class Main {
   private Main() {}
 
-  public static void main(String[] args) throws Exception {
+  public static void main(String[] args) {
+    try {
+      run(args);
+    } catch (Exception error) {
+      System.err.println(
+          Json.of(
+              Map.of(
+                  "error",
+                  String.valueOf(error.getMessage()),
+                  "type",
+                  error.getClass().getSimpleName())));
+      System.exit(2);
+    }
+  }
+
+  private static void run(String[] args) throws Exception {
     String command = args.length == 0 ? "evaluate" : args[0];
     Map<String, String> options = new HashMap<>();
     for (int i = 1; i < args.length; i += 2) {
@@ -33,9 +48,21 @@ public final class Main {
       System.out.println("Scaling evidence: " + out.resolve("scaling.json"));
       return;
     }
-    if (command.equals("serve"))
-      throw new IllegalArgumentException(
-          "Use make serve to build and run the optional Spring service");
+    if (command.equals("serve")) {
+      Path service = Path.of("src/service/target/service-1.0.0.jar");
+      if (!Files.exists(service))
+        throw new IllegalArgumentException("Build the optional service profile first: make serve");
+      int exit =
+          new ProcessBuilder(
+                  Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                  "-jar",
+                  service.toString())
+              .inheritIO()
+              .start()
+              .waitFor();
+      if (exit != 0) throw new IllegalStateException("SERVICE_EXIT_" + exit);
+      return;
+    }
     if (command.equals("simulate")) {
       var market = Market.generate(seed, count, false);
       Csv.write(out.resolve("sample"), market.bonds(), market.facts());

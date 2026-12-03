@@ -24,6 +24,9 @@ The prior chat reported a partial Linux prototype and test numbers. Its ZIP was 
 
 | Windows wrapper failed when the Maven home contained spaces | Upstream only-script batch launcher expanded its command path without quotes | Quoted the executable path and verified the actual Maven 3.9.9 wrapper in this spaced workspace. |
 
+| Residual folds split rows within a shared observation frame | Row-count blocks were out-of-fold but not strictly forward in time within the same frame | Group folds by snapshot time and fit only on strictly earlier frames; rerun five-seed calibration and stress-gate tests. |
+| Model version omitted contract/features and results omitted full policy | Changing static metadata could leave the version identifier unchanged; dynamic replay lacked policy material | Hash full training/calibration contracts and feature vectors, retain policy in results, and rebuild features in Certificate.replay. |
+
 ## Limits and reporting discipline
 
 High precision is not mathematical exactness; the decimal reference rounds with DECIMAL128 and shares schedules with the double path. Only the separate example enumeration independently validates that schedule.

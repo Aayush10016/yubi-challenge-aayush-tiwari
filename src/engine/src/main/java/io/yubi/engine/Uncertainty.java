@@ -34,11 +34,13 @@ public final class Uncertainty {
   public static Difficulty difficulty(String model, List<Models.Example> train) {
     List<double[]> x = new ArrayList<>();
     List<Double> y = new ArrayList<>();
-    int block = Math.max(10, train.size() / 4);
-    for (int start = block; start < train.size(); start += block) {
-      Models.Model fitted = Models.fit(model, train.subList(0, start));
-      for (int i = start; i < Math.min(start + block, train.size()); i++) {
-        var e = train.get(i);
+    var frames = train.stream().map(e -> e.row().snapshot().time()).distinct().sorted().toList();
+    for (var frame : frames) {
+      var past = train.stream().filter(e -> e.row().snapshot().time().isBefore(frame)).toList();
+      if (past.size() < 10) continue;
+      Models.Model fitted = Models.fit(model, past);
+      for (var e : train) {
+        if (!e.row().snapshot().time().equals(frame)) continue;
         x.add(inputs(e.row()));
         y.add(Math.log(Math.max(1e-4, Math.abs(fitted.predict(e.row()) - e.spread()))));
       }

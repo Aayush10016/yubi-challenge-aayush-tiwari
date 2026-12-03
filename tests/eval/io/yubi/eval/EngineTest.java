@@ -22,7 +22,7 @@ class EngineTest {
         for(double spread:new double[]{a.spreadLower()-.001,a.spreadLower(),a.spread(),a.spreadUpper(),a.spreadUpper()+.001}){
           double price=Pricer.clean(f,benchmark+spread);assertEquals(spread>=a.spreadLower()&&spread<=a.spreadUpper(),price>=a.lower()&&price<=a.upper());
         }
-        assertEquals(a,Valuator.value(s,r,p));assertEquals(64,a.certificate().length());
+        assertEquals(a,Certificate.issue(s,r,p).replay(s,input.bonds()));assertEquals(64,a.certificate().length());
         assertNotEquals(a.certificate(),b.certificate());
       }
     }

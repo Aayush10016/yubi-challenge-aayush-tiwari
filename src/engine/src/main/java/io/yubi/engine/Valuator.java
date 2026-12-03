@@ -77,6 +77,7 @@ public final class Valuator {
       List<String> reasons,
       String snapshot,
       String version,
+      Policy policy,
       String certificate) {
     public Result {
       reasons = List.copyOf(reasons);
@@ -107,7 +108,9 @@ public final class Valuator {
           + "|"
           + snapshot
           + "|"
-          + version;
+          + version
+          + "|"
+          + policy;
     }
   }
 
@@ -161,13 +164,15 @@ public final class Valuator {
     double threshold = Math.max(.1, distances[(int) Math.ceil(.99 * distances.length) - 1]);
     String version =
         Ledger.hash(
-            model
+            "engine-v1.0.0|"
+                + model
                 + "|"
                 + train.stream()
                     .map(
                         e ->
                             e.row().snapshot().id()
-                                + e.row().bond().id()
+                                + e.row().bond()
+                                + Arrays.toString(e.row().vector())
                                 + Double.toHexString(e.spread()))
                     .toList()
                 + "|"
@@ -175,7 +180,8 @@ public final class Valuator {
                     .map(
                         e ->
                             e.row().snapshot().id()
-                                + e.row().bond().id()
+                                + e.row().bond()
+                                + Arrays.toString(e.row().vector())
                                 + Double.toHexString(e.spread()))
                     .toList()
                 + "|"
@@ -276,6 +282,7 @@ public final class Valuator {
             reasons,
             r.snapshot().id(),
             s.version,
+            p,
             "");
     String cert =
         Ledger.hash(
@@ -302,6 +309,7 @@ public final class Valuator {
         reasons,
         raw.snapshot,
         raw.version,
+        p,
         cert);
   }
 

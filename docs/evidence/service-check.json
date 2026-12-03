@@ -4,9 +4,8 @@
   "SecondStatus": "VALUED",
   "Nested": true,
   "CertificateLength": 64,
-  "ReadMatches": true,
-  "AbstainStatus": "ABSTAIN",
+  "CertificatePolicyAlpha": 0.05,
+  "CertificateContract": "B00002",
   "AbstainPointIsNull": true,
-  "InvalidAlphaHttp": 400,
-  "MissingIdHttp": 400
+  "InvalidRequestsHttp": 400
 }

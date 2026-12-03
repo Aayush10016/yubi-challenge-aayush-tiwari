@@ -89,6 +89,12 @@ public class Application {
                 v.snapshot(),
                 "modelVersion",
                 v.version(),
+                "policy",
+                v.policy(),
+                "contract",
+                rows.get(id).bond(),
+                "valuationTime",
+                rows.get(id).snapshot().time(),
                 "integrityOnly",
                 true));
   }
