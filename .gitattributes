@@ -1,0 +1,4 @@
+* text=auto
+mvnw text eol=lf
+Makefile text eol=lf
+*.java text eol=lf

@@ -8,7 +8,11 @@ import java.util.*;
 public final class Pricer {
   private Pricer() {}
   public record Flows(double[] amounts, double[] periods, double accrued, int frequency) {
-    public Flows { amounts=amounts.clone(); periods=periods.clone(); }
+    public Flows {
+      amounts=amounts.clone(); periods=periods.clone();
+      if(amounts.length!=periods.length||amounts.length==0||frequency<=0||!Double.isFinite(accrued))throw new IllegalArgumentException("INVALID_FLOWS");
+      for(int i=0;i<amounts.length;i++)if(!Double.isFinite(amounts[i])||amounts[i]<0||!Double.isFinite(periods[i])||periods[i]<=0||(i>0&&periods[i]<=periods[i-1]))throw new IllegalArgumentException("INVALID_FLOWS");
+    }
     @Override public double[] amounts() { return amounts.clone(); }
     @Override public double[] periods() { return periods.clone(); }
   }
@@ -20,10 +24,10 @@ public final class Pricer {
     boolean first=true;
     for (Schedule.Period p:Schedule.periods(b,Schedule.Adjustment.UNADJUSTED,d->false)) {
       if (!p.end().isAfter(settlement)) continue;
-      double full=b.dayCount().fraction(p.start(),p.end(),p.referenceStart(),p.end(),b.frequency());
+      double ref=b.dayCount().fraction(p.referenceStart(),p.end(),p.referenceStart(),p.end(),b.frequency());
+      double full=b.dayCount().fraction(p.start(),p.end(),p.referenceStart(),p.end(),b.frequency())/ref/b.frequency();
       if (first) {
-        accrued=100*b.coupon()*b.dayCount().fraction(p.start(),settlement,p.referenceStart(),p.end(),b.frequency());
-        double ref=b.dayCount().fraction(p.referenceStart(),p.end(),p.referenceStart(),p.end(),b.frequency());
+        accrued=100*b.coupon()*b.dayCount().fraction(p.start(),settlement,p.referenceStart(),p.end(),b.frequency())/ref/b.frequency();
         t=b.dayCount().fraction(settlement,p.end(),p.referenceStart(),p.end(),b.frequency())/ref;
         first=false;
       } else t+=1;
@@ -70,8 +74,12 @@ public final class Pricer {
     MathContext mc=MathContext.DECIMAL128;
     BigDecimal base=BigDecimal.ONE.add(BigDecimal.valueOf(y).divide(BigDecimal.valueOf(f.frequency()),mc),mc);
     if(base.signum()<=0)throw new IllegalArgumentException("INVALID_YIELD");
-    BigDecimal log=log(base),sum=BigDecimal.ZERO;
-    for(int i=0;i<f.amounts.length;i++) sum=sum.add(BigDecimal.valueOf(f.amounts[i]).multiply(exp(log.multiply(BigDecimal.valueOf(-f.periods[i]),mc)),mc),mc);
+    BigDecimal log=log(base),sum=BigDecimal.ZERO,discount=BigDecimal.ONE;
+    for(int i=0;i<f.amounts.length;i++) {
+      if(i>0 && Math.abs(f.periods[i]-f.periods[i-1]-1)<1e-12)discount=discount.divide(base,mc);
+      else discount=exp(log.multiply(BigDecimal.valueOf(-f.periods[i]),mc));
+      sum=sum.add(BigDecimal.valueOf(f.amounts[i]).multiply(discount,mc),mc);
+    }
     return sum.subtract(BigDecimal.valueOf(f.accrued()),mc);
   }
   private static BigDecimal log(BigDecimal x) {

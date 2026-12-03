@@ -20,7 +20,7 @@ public final class Schedule {
     dates.add(b.issue()); Collections.reverse(dates);
     List<Period> result=new ArrayList<>();
     for (int i=1;i<dates.size();i++) {
-      LocalDate end=dates.get(i), ref=end.minusMonths(12/b.frequency());
+      LocalDate end=dates.get(i), ref=b.maturity().minusMonths((long)(dates.size()-i)*12/b.frequency());
       if (b.eom()) ref=ref.withDayOfMonth(ref.lengthOfMonth());
       result.add(new Period(dates.get(i-1),end,adjust(end,adjustment,holiday),ref));
     }
