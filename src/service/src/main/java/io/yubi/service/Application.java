@@ -52,6 +52,49 @@ public class Application {
     return Map.of("status", "UP", "modelVersion", engine.state().version(), "bonds", rows.size());
   }
 
+  @GetMapping("/bonds")
+  public List<Map<String, Object>> bonds() {
+    var defaults = Valuator.Policy.defaults();
+    List<Map<String, Object>> list = new ArrayList<>(rows.size());
+    for (var r : rows.values()) {
+      var b = r.bond();
+      var v = engine.value(r, defaults);
+      Map<String, Object> item = new LinkedHashMap<>();
+      item.put("id", b.id());
+      item.put("issuer", b.issuer());
+      item.put("rating", r.rating());
+      item.put("sector", b.sector());
+      item.put("secured", b.secured());
+      item.put("size", b.size());
+      item.put("issue", b.issue());
+      item.put("maturity", b.maturity());
+      item.put("coupon", b.coupon());
+      item.put("frequency", b.frequency());
+      item.put("dayCount", b.dayCount().code());
+      item.put("eom", b.eom());
+      item.put("yearsToMaturity", r.maturity());
+      item.put("ageDays", r.age());
+      item.put("comparables", r.comparables());
+      item.put("count30", r.count30());
+      item.put("count90", r.count90());
+      item.put("volume30", r.volume30());
+      item.put("volume90", r.volume90());
+      item.put("lastSpread", r.lastSpread());
+      item.put("comparableMedian", r.comparableMedian());
+      item.put("issuerMedian", r.issuerMedian());
+      item.put("quoteSpread", r.quoteSpread());
+      item.put("valuationTime", r.snapshot().time());
+      item.put("defaultStatus", v.status());
+      item.put("defaultPoint", v.point());
+      item.put("defaultLower", v.lower());
+      item.put("defaultUpper", v.upper());
+      item.put("defaultConfidence", v.confidence());
+      item.put("defaultReasons", v.reasons());
+      list.add(item);
+    }
+    return list;
+  }
+
   @PostMapping("/valuations")
   public Valuator.Result value(@RequestBody Request request) {
     if (request == null || request.id() == null || request.id().isBlank())

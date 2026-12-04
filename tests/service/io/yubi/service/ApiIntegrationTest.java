@@ -23,6 +23,7 @@ class ApiIntegrationTest {
   static HttpResponse<String> get(String endpoint) throws Exception {return client.send(HttpRequest.newBuilder(URI.create(base+endpoint)).GET().build(),HttpResponse.BodyHandlers.ofString());}
   @Test void livePoliciesAndCertificatesAreCoherent() throws Exception {
     assertEquals("UP",mapper.readTree(get("/health").body()).get("status").asText());
+    var bonds=mapper.readTree(get("/bonds").body());assertTrue(bonds.isArray()&&bonds.size()>0);
     var first=post("/valuations","{\"id\":\"B00002\",\"alpha\":0.1}");var second=post("/what-if","{\"id\":\"B00002\",\"alpha\":0.05}");assertEquals(200,first.statusCode());assertEquals(200,second.statusCode());
     var a=mapper.readTree(first.body());var b=mapper.readTree(second.body());assertEquals("VALUED",a.get("status").asText());assertEquals("VALUED",b.get("status").asText());
     assertTrue(b.get("lower").asDouble()<=a.get("lower").asDouble());assertTrue(b.get("upper").asDouble()>=a.get("upper").asDouble());
