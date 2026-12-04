@@ -145,7 +145,7 @@
     background: linear-gradient(180deg, var(--sheet) 0%, var(--paper) 100%);
   }
   .bond-headline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .bond-code { font-family: var(--serif); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .bond-code { font-family: var(--mono); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
   .stamp {
     display: inline-block; padding: 2px 8px; border: 1.5px solid; border-radius: 2px;
     font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
@@ -194,7 +194,7 @@
   .alpha-tab.active { background: var(--ink); color: var(--sheet); }
 
   .inputs-row {
-    display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: end;
+    display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: start;
   }
   @media (max-width: 1160px) { .inputs-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .inputs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -234,7 +234,7 @@
   .val-col:last-child { border-right: 0; }
 
   .big-price {
-    font-family: var(--serif); font-size: 44px; font-weight: 700; letter-spacing: -0.03em;
+    font-family: var(--sans); font-size: 40px; font-weight: 800; letter-spacing: -0.03em;
     line-height: 1.05; margin: 8px 0 6px; font-variant-numeric: tabular-nums;
   }
   .band-line { font-family: var(--mono); font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -248,7 +248,7 @@
   .yield-spread-stack { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
   .ys-item { padding-bottom: 12px; border-bottom: 1px dashed var(--rule); }
   .ys-item:last-child { padding-bottom: 0; border-bottom: 0; }
-  .ys-val { font-family: var(--serif); font-size: 26px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .ys-val { font-family: var(--sans); font-size: 24px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .ys-sub { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
   /* 5-Gate Audit Strip */
@@ -409,7 +409,7 @@
             <input id="bond" type="text" value="B00002" required>
           </div>
           <div class="fld">
-            <label for="alpha">Miscoverage α <span id="covLabel" style="color:var(--forest);font-weight:700;">90.0%</span></label>
+            <label for="alpha">Miscoverage <span style="text-transform:none;">α</span> <span id="covLabel" style="color:var(--forest);font-weight:700;">90.0%</span></label>
             <input id="alpha" type="number" min="0.001" max="0.999" step="any" value="0.1" required>
             <input id="alphaSlider" type="range" min="0.01" max="0.50" step="0.01" value="0.1" aria-label="Miscoverage alpha slider">
           </div>
@@ -429,7 +429,7 @@
             <label for="ood">Max OOD</label>
             <input id="ood" type="number" min="0.1" step="0.1" value="8" required>
           </div>
-          <button id="submitBtn" class="run-btn" type="submit">Run Pricing</button>
+          <button id="submitBtn" class="run-btn" type="submit" style="margin-top:18px;">Run Pricing</button>
         </div>
 
         <div class="policy-foot">
@@ -493,7 +493,7 @@
         </div>
         <svg id="nestingSvg" viewBox="0 0 480 104" style="width:100%;height:104px;margin-top:8px;display:block;" aria-label="Nested conformal intervals"></svg>
         <table class="ledger-tbl">
-          <thead><tr><th>Coverage</th><th>α</th><th>Clean Price Interval</th><th>Width</th><th>Status</th></tr></thead>
+          <thead><tr><th>Coverage</th><th style="text-transform:none;">α</th><th>Clean Price Interval</th><th>Width</th><th>Status</th></tr></thead>
           <tbody id="nestingRows"></tbody>
         </table>
       </div>
