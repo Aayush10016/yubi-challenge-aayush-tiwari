@@ -13,8 +13,8 @@
     --border-strong: #cbd5e1;
     --navy: #13162d;
     --ink: #0f172a;
-    --ink-2: #475569;
-    --muted: #64748b;
+    --ink-2: #334155;
+    --muted: #475569;
     --indigo: #4f46e5;
     --indigo-soft: #eef2ff;
     --coral: #ff5a3c;
@@ -56,6 +56,11 @@
   @media (max-width: 780px) { .logo-sub { display: none; } }
 
   .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .demo-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; background: var(--indigo-soft); border: 1px solid #c7d2fe;
+    font-size: 11.5px; font-weight: 700; color: var(--indigo);
+  }
   .meta-pill {
     display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
     border-radius: 999px; background: var(--subtle); border: 1px solid var(--border);
@@ -296,6 +301,7 @@
   </div>
 
   <div class="nav-right">
+    <span class="demo-pill" title="Controlled synthetic historical evaluation dataset; not live market quotes">Synthetic Historical Demo</span>
     <span class="meta-pill"><span id="healthDot" class="pulse"></span>Engine <strong id="healthStatus">Connecting</strong></span>
     <span class="meta-pill">As-Of <strong id="asOfTime">—</strong></span>
     <span class="meta-pill">Model <strong id="modelHash" class="mono" title="">—</strong></span>
@@ -338,9 +344,9 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-bar" style="background:linear-gradient(90deg,var(--navy),var(--indigo));"></div>
-      <div class="kpi-label">Mean Confidence Score</div>
+      <div class="kpi-label">Mean Confidence Heuristic</div>
       <div id="kpiConf" class="kpi-val">—</div>
-      <div id="kpiConfSub" class="kpi-foot">90% nominal conformal</div>
+      <div id="kpiConfSub" class="kpi-foot">Support/width score (not a probability)</div>
     </div>
   </section>
 
@@ -457,9 +463,10 @@
           <div id="dBandText" style="font-size:12px;color:var(--ink-2);margin-top:4px;font-variant-numeric:tabular-nums;">—</div>
         </div>
         <div style="text-align:right;">
-          <div class="d-title" style="margin-bottom:2px;">Confidence Score</div>
+          <div class="d-title" style="margin-bottom:2px;">Confidence Heuristic</div>
           <div id="dConf" class="mono" style="font-size:20px;font-weight:800;color:var(--indigo);">—</div>
-          <div class="meter"><div id="dConfBar" class="meter-fill" style="width:0%"></div></div>
+          <div class="meter" style="margin-left:auto;"><div id="dConfBar" class="meter-fill" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">Support/width score (not a probability or 1−α)</div>
         </div>
       </div>
 
@@ -482,12 +489,15 @@
     <!-- What-If Controls -->
     <div class="d-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <h3 class="d-title" style="margin:0;">What-If Policy Controls</h3>
+        <div>
+          <h3 class="d-title" style="margin:0;">What-If Policy Controls</h3>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Nominal coverage (1 − α): <strong id="covDisplay" style="color:var(--indigo);">90.0%</strong></div>
+        </div>
         <div class="seg-group">
-          <button class="seg-btn" type="button" data-alpha="0.2" onclick="setAlphaPreset(0.2)">80%</button>
-          <button class="seg-btn active" type="button" data-alpha="0.1" onclick="setAlphaPreset(0.1)">90%</button>
-          <button class="seg-btn" type="button" data-alpha="0.05" onclick="setAlphaPreset(0.05)">95%</button>
-          <button class="seg-btn" type="button" data-alpha="0.01" onclick="setAlphaPreset(0.01)">99%</button>
+          <button class="seg-btn" type="button" data-alpha="0.2" onclick="setAlphaPreset(0.2)">80% cov</button>
+          <button class="seg-btn active" type="button" data-alpha="0.1" onclick="setAlphaPreset(0.1)">90% cov</button>
+          <button class="seg-btn" type="button" data-alpha="0.05" onclick="setAlphaPreset(0.05)">95% cov</button>
+          <button class="seg-btn" type="button" data-alpha="0.01" onclick="setAlphaPreset(0.01)">99% cov</button>
         </div>
       </div>
 
@@ -498,7 +508,7 @@
             <input id="bond" type="text" value="B00002" required>
           </div>
           <div class="fld">
-            <label for="alpha">Miscoverage α <span id="covLabel" style="color:var(--indigo);font-weight:700;">90.0%</span></label>
+            <label for="alpha">Miscoverage α <span id="covLabel" style="color:var(--coral);font-weight:700;">10.0%</span></label>
             <input id="alpha" type="number" min="0.001" max="0.999" step="any" value="0.1" required>
             <input id="alphaSlider" type="range" min="0.01" max="0.50" step="0.01" value="0.1" aria-label="Miscoverage alpha slider">
           </div>
@@ -646,7 +656,7 @@
     const confs = valued.map(b => b.defaultConfidence).filter(Number.isFinite);
     const avgC = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : 0;
     $('kpiConf').textContent = `${(avgC * 100).toFixed(1)}%`;
-    $('kpiConfSub').textContent = `Across ${valued.length} valued instruments`;
+    $('kpiConfSub').textContent = `Support/width heuristic across ${valued.length} valued bonds`;
   }
 
   window.setScatterColor = function(mode, btn) {
@@ -695,12 +705,12 @@
       const val = minY + (i / 4) * (maxY - minY);
       const y = mapY(val);
       grid += `<line x1="54" y1="${y}" x2="654" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-        <text x="46" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="monospace">${Math.round(val)}</text>`;
+        <text x="46" y="${y + 4}" text-anchor="end" fill="#334155" font-size="11.5" font-family="monospace">${Math.round(val)}</text>`;
     }
     for (let i = 0; i <= 5; i++) {
       const val = (i / 5) * maxX;
       const x = mapX(val);
-      grid += `<text x="${x}" y="252" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="monospace">${val.toFixed(0)}y</text>`;
+      grid += `<text x="${x}" y="252" text-anchor="middle" fill="#334155" font-size="11.5" font-family="monospace">${val.toFixed(0)}y</text>`;
     }
 
     const dots = pts.map(({ b, x, y }) => {
@@ -713,10 +723,10 @@
     }).join('');
 
     svg.innerHTML = grid +
-      `<line x1="54" y1="232" x2="654" y2="232" stroke="#cbd5e1"/>` +
-      `<line x1="54" y1="26" x2="54" y2="232" stroke="#cbd5e1"/>` +
-      `<text x="16" y="135" transform="rotate(-90 16 135)" text-anchor="middle" fill="#64748b" font-size="10.5">Spread (bps)</text>` +
-      `<text x="354" y="266" text-anchor="middle" fill="#64748b" font-size="10.5">Years to Maturity</text>` +
+      `<line x1="54" y1="232" x2="654" y2="232" stroke="#94a3b8"/>` +
+      `<line x1="54" y1="26" x2="54" y2="232" stroke="#94a3b8"/>` +
+      `<text x="16" y="135" transform="rotate(-90 16 135)" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">Spread (bps)</text>` +
+      `<text x="354" y="266" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">Years to Maturity</text>` +
       dots;
 
     wireDotEvents(svg);
@@ -741,11 +751,11 @@
       const val = (i / 4) * maxY;
       const y = mapY(val);
       grid += `<line x1="52" y1="${y}" x2="460" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
-        <text x="45" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="monospace">${val.toFixed(1)}</text>`;
+        <text x="45" y="${y + 4}" text-anchor="end" fill="#334155" font-size="11.5" font-family="monospace">${val.toFixed(1)}</text>`;
     }
     for (let i = 0; i <= 4; i++) {
       const val = (i / 4) * maxX;
-      grid += `<text x="${mapX(val)}" y="252" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="monospace">${Math.round(val)}d</text>`;
+      grid += `<text x="${mapX(val)}" y="252" text-anchor="middle" fill="#334155" font-size="11.5" font-family="monospace">${Math.round(val)}d</text>`;
     }
 
     const dots = pts.map(({ b, x, y }) => {
@@ -755,10 +765,10 @@
     }).join('');
 
     svg.innerHTML = grid +
-      `<line x1="52" y1="232" x2="460" y2="232" stroke="#cbd5e1"/>` +
-      `<line x1="52" y1="28" x2="52" y2="232" stroke="#cbd5e1"/>` +
-      `<text x="15" y="135" transform="rotate(-90 15 135)" text-anchor="middle" fill="#64748b" font-size="10.5">90% Price Width (pts)</text>` +
-      `<text x="256" y="266" text-anchor="middle" fill="#64748b" font-size="10.5">Days Since Last Trade</text>` +
+      `<line x1="52" y1="232" x2="460" y2="232" stroke="#94a3b8"/>` +
+      `<line x1="52" y1="28" x2="52" y2="232" stroke="#94a3b8"/>` +
+      `<text x="15" y="135" transform="rotate(-90 15 135)" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">90% Price Width (pts)</text>` +
+      `<text x="256" y="266" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="600">Days Since Last Trade</text>` +
       dots;
 
     wireDotEvents(svg);
@@ -801,7 +811,9 @@
         const b = universe.find(x => x.id === el.dataset.id);
         if (!b) return;
         const ok = b.defaultStatus === 'VALUED';
+        const hasObs = b.hasObservedTrade !== undefined ? b.hasObservedTrade : (b.ageDays < 99999);
         const spr = ok && b.defaultSpread != null ? fmtBps(b.defaultSpread, 1) : fmtBps(b.lastSpread, 1);
+        const sprTag = (ok && b.defaultSpread != null) ? 'Model' : (hasObs ? 'Last Print' : 'Imputed (Peer)');
         tip.innerHTML = `
           <div style="display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:3px;">
             <span class="mono">${esc(b.id)}</span>
@@ -810,8 +822,8 @@
           <div style="color:#cbd5e1;font-size:11px;">R${b.rating} · ${esc(b.sector)} · ${fmt(b.yearsToMaturity, 1)}y</div>
           <div style="margin-top:5px;font-size:11.5px;" class="mono">
             Price: ${ok ? fmt(b.defaultPoint, 3) : 'ABSTAIN'}<br>
-            Spread: ${spr} bps<br>
-            Age: ${b.ageDays > 99999 ? 'No trade' : fmt(b.ageDays, 1) + 'd'}
+            Spread (${sprTag}): ${spr} bps<br>
+            Age: ${hasObs ? fmt(b.ageDays, 1) + 'd' : 'No observed trade'}
           </div>`;
         tip.classList.add('show');
         moveTip(e);
@@ -895,7 +907,8 @@
 
   function updateAlphaLabel() {
     const a = parseFloat($('alpha').value);
-    $('covLabel').textContent = Number.isFinite(a) ? ((1 - a) * 100).toFixed(1) + '%' : '—';
+    $('covLabel').textContent = Number.isFinite(a) ? (a * 100).toFixed(1) + '%' : '—';
+    $('covDisplay').textContent = Number.isFinite(a) ? ((1 - a) * 100).toFixed(1) + '%' : '—';
     document.querySelectorAll('[data-alpha]').forEach(btn => {
       btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.alpha) - a) < 1e-6);
     });
@@ -955,13 +968,14 @@
     $('dSub').textContent = meta ? `${meta.issuer} · Rating ${meta.rating} · ${meta.sector}` : 'Custom bond query';
 
     if (meta) {
+      const hasObs = meta.hasObservedTrade !== undefined ? meta.hasObservedTrade : (meta.ageDays < 99999);
       $('dSpecs').innerHTML = [
         ['Coupon / Freq', `${fmtPct(meta.coupon, 2)} (${meta.frequency}x)`],
         ['Maturity', `${meta.maturity} (${fmt(meta.yearsToMaturity, 2)}y)`],
         ['Day Count', meta.dayCount],
-        ['Last Spread', `${fmtBps(meta.lastSpread, 1)} bps`],
-        ['Peer Median', `${fmtBps(meta.comparableMedian, 1)} bps`],
-        ['Trades (30d / 90d)', `${meta.count30} / ${meta.count90}`]
+        [hasObs ? 'Observed Trade Spread' : 'Imputed Spread (Peer)', `${fmtBps(meta.lastSpread, 1)} bps`],
+        ['Peer Median Spread', `${fmtBps(meta.comparableMedian, 1)} bps`],
+        ['Observed Trades (30d/90d)', hasObs ? `${meta.count30} / ${meta.count90}` : '0 / 0 (No print)']
       ].map(([k, val]) => `<div class="spec-box"><div class="spec-k">${k}</div><div class="spec-v">${esc(val)}</div></div>`).join('');
     } else {
       $('dSpecs').innerHTML = '<div style="color:var(--muted);font-size:12px;">Metadata unavailable.</div>';
@@ -1035,12 +1049,15 @@
 
   function renderDrawerGates(v, meta) {
     const reasons = new Set(v.reasons || []);
+    const hasObs = meta ? (meta.hasObservedTrade !== undefined ? meta.hasObservedTrade : (meta.ageDays < 99999)) : false;
+    const calCount = meta && meta.calibrationCount != null ? meta.calibrationCount : null;
+    const oodVal = meta && meta.oodScore != null ? meta.oodScore : null;
     const gates = [
       { key: 'DRIFT_RECALIBRATION_REQUIRED', label: 'CUSUM Drift', det: reasons.has('DRIFT_RECALIBRATION_REQUIRED') ? 'Shift detected' : 'Stable' },
-      { key: 'STALE_QUOTE', label: 'Quote Age', det: meta ? `${meta.ageDays > 99999 ? 'None' : fmt(meta.ageDays, 1) + 'd'} ≤ ${v.policy.maxAge}d` : 'Checked' },
-      { key: 'FEW_COMPARABLES', label: 'Peer Support', det: meta ? `${meta.comparables} ≥ ${v.policy.minimumPeers}` : 'Checked' },
-      { key: 'OUT_OF_DISTRIBUTION', label: 'Mahalanobis OOD', det: `Limit ${v.policy.maxOod}` },
-      { key: 'SMALL_CALIBRATION_BUCKET', label: 'Calib Bucket', det: `Min ${v.policy.minimumCalibration}` }
+      { key: 'STALE_QUOTE', label: 'Quote Age', det: meta ? (hasObs ? `${fmt(meta.ageDays, 1)}d ≤ ${v.policy.maxAge}d` : `No observed trade (max ${v.policy.maxAge}d)`) : 'Checked' },
+      { key: 'FEW_COMPARABLES', label: 'Peer Support', det: meta ? `${meta.comparables} ${meta.comparables >= v.policy.minimumPeers ? '≥' : '<'} ${v.policy.minimumPeers}` : 'Checked' },
+      { key: 'OUT_OF_DISTRIBUTION', label: 'Mahalanobis OOD', det: oodVal != null ? `${fmt(oodVal, 2)} ${oodVal <= v.policy.maxOod ? '≤' : '>'} ${v.policy.maxOod}` : `Limit ${v.policy.maxOod}` },
+      { key: 'SMALL_CALIBRATION_BUCKET', label: 'Calib Bucket', det: calCount != null ? `${meta.bucket ? meta.bucket + ': ' : ''}${calCount} ${calCount >= v.policy.minimumCalibration ? '≥' : '<'} ${v.policy.minimumCalibration}` : `Min ${v.policy.minimumCalibration}` }
     ];
     const gp = $('dGatePill');
     gp.textContent = reasons.size === 0 ? 'All Pass' : `${reasons.size} Triggered`;
@@ -1049,15 +1066,23 @@
     $('dGates').innerHTML = gates.map(g => {
       const hit = reasons.has(g.key);
       return `<div class="gate-box ${hit ? 'hit' : 'ok'}">
-        <div style="font-size:11px;font-weight:700;color:${hit ? 'var(--rose)' : 'var(--emerald)'}">${hit ? '✕ ' : '✓ '}${g.label}</div>
-        <div class="mono" style="font-size:11px;color:var(--ink-2);margin-top:3px;">${esc(g.det)}</div>
+        <div style="font-size:11.5px;font-weight:700;color:${hit ? 'var(--rose)' : 'var(--emerald)'}">${hit ? '✕ ' : '✓ '}${g.label}</div>
+        <div class="mono" style="font-size:11.5px;color:var(--ink-2);margin-top:3px;">${esc(g.det)}</div>
       </div>`;
     }).join('');
+
+    const reasonHelp = {
+      STALE_QUOTE: `No observed trade within maxAge (${v.policy.maxAge}d). Wait for a fresher trade print or relax maxAge for exploratory sensitivity.`,
+      SMALL_CALIBRATION_BUCKET: `Calibration bucket${meta?.bucket ? ' (' + meta.bucket + ')' : ''} has ${calCount ?? 'fewer than required'} residuals (< ${v.policy.minimumCalibration}). Add historical observations or lower nMin for diagnostic view.`,
+      FEW_COMPARABLES: `Only ${meta?.comparables ?? 'few'} eligible peer bonds (< ${v.policy.minimumPeers}). Expand comparable universe or lower minimumPeers.`,
+      OUT_OF_DISTRIBUTION: `Mahalanobis distance (${oodVal != null ? fmt(oodVal, 2) : 'above limit'}) exceeds ${v.policy.maxOod}. Inspect feature outliers or verify inputs.`,
+      DRIFT_RECALIBRATION_REQUIRED: `Prequential residual CUSUM detected a regime shift. Recalibrate model state on representative post-shift trades.`
+    };
 
     const rt = $('dReasonText');
     if (reasons.size) {
       rt.style.display = 'block';
-      rt.textContent = 'Abstention reasons: ' + [...reasons].join(', ');
+      rt.innerHTML = [...reasons].map(r => `<div style="margin-bottom:4px;"><strong>${esc(r)}:</strong> ${esc(reasonHelp[r] || 'Policy gate prevented valuation.')}</div>`).join('');
     } else {
       rt.style.display = 'none';
     }

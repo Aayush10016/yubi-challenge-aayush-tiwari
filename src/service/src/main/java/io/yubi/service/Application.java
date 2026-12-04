@@ -74,6 +74,10 @@ public class Application {
       item.put("eom", b.eom());
       item.put("yearsToMaturity", r.maturity());
       item.put("ageDays", r.age());
+      item.put("hasObservedTrade", r.age() < 99999);
+      item.put("bucket", r.bucket());
+      item.put("calibrationCount", engine.state().calibration().count(r.bucket()));
+      item.put("oodScore", engine.state().ood(r));
       item.put("comparables", r.comparables());
       item.put("count30", r.count30());
       item.put("count90", r.count90());
