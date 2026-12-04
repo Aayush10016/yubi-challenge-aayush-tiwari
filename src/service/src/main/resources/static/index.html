@@ -3,413 +3,502 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yubi Pricing Desk · Illiquid Bond Valuation</title>
+<title>Yubi Wealth · Illiquid Bond Valuation</title>
 <style>
   :root {
-    --paper: #f5f1e8;
-    --sheet: #fcfaf4;
-    --tint: #ebe5d8;
-    --tint-2: #e3dccb;
-    --ink: #181613;
-    --ink-2: #4f4a41;
-    --muted: #787166;
-    --rule: #d5cdbd;
-    --rule-strong: #181613;
-    --forest: #14532d;
-    --forest-bg: #e4f0e8;
-    --copper: #9a3412;
-    --copper-bg: #faebd7;
-    --crimson: #9f1239;
-    --crimson-bg: #fce7ec;
-    --cobalt: #1e40af;
-    --serif: Georgia, "Times New Roman", Times, serif;
-    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-    --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+    --canvas: #f8fafc;
+    --surface: #ffffff;
+    --subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --navy: #13162d;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --muted: #64748b;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --coral: #ff5a3c;
+    --coral-soft: #fff1ee;
+    --cyan: #0891b2;
+    --cyan-soft: #ecfeff;
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 16px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-drawer: -12px 0 40px -10px rgba(15, 23, 42, 0.18);
   }
 
   * { box-sizing: border-box; }
   html, body {
-    margin: 0; padding: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--sans);
-    font-size: 13.5px;
-    line-height: 1.45;
+    margin: 0; padding: 0; background: var(--canvas); color: var(--ink);
+    font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Broadsheet Masthead */
-  .masthead {
-    background: var(--sheet);
-    border-top: 4px solid var(--ink);
-    border-bottom: 1px solid var(--rule-strong);
-    padding: 12px 24px;
+  /* Top Navigation */
+  .navbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px; height: 62px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
-  .masthead-inner {
-    max-width: 1460px; margin: 0 auto;
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap;
-  }
-  .kicker {
-    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
-  }
-  .title {
-    font-family: var(--serif); font-size: 24px; font-weight: 700;
-    letter-spacing: -0.02em; margin: 0; line-height: 1.1; color: var(--ink);
-  }
-  .desk-strip {
-    display: flex; align-items: stretch; border: 1px solid var(--rule);
-    background: var(--paper); border-radius: 3px; overflow: hidden;
-  }
-  .desk-cell {
-    padding: 6px 12px; border-right: 1px solid var(--rule);
-    display: flex; flex-direction: column; justify-content: center;
-  }
-  .desk-cell:last-child { border-right: 0; }
-  .desk-k { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-  .desk-v { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
-  .status-sq { width: 8px; height: 8px; background: var(--forest); display: inline-block; }
-  .status-sq.err { background: var(--crimson); }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .yubi-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-title { font-weight: 800; font-size: 16px; color: var(--navy); letter-spacing: -0.02em; }
+  .logo-sub { font-size: 12px; color: var(--muted); border-left: 1px solid var(--border); padding-left: 12px; }
+  @media (max-width: 780px) { .logo-sub { display: none; } }
 
-  /* Workspace Grid */
-  .workspace {
-    max-width: 1460px; margin: 0 auto; padding: 18px 24px 36px;
-    display: grid; grid-template-columns: 315px minmax(0, 1fr); gap: 20px; align-items: start;
+  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .meta-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+    border-radius: 999px; background: var(--subtle); border: 1px solid var(--border);
+    font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums;
   }
-  @media (max-width: 1000px) { .workspace { grid-template-columns: 1fr; } }
+  .meta-pill strong { color: var(--navy); font-weight: 600; }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+  .pulse.err { background: var(--rose); }
 
-  /* Left Bond Blotter Tape */
-  .blotter {
-    background: var(--sheet);
-    border: 1px solid var(--rule-strong);
-    border-radius: 3px;
+  .btn-navy {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px;
+    border-radius: 8px; border: 0; background: var(--navy); color: #ffffff;
+    font-weight: 600; font-size: 12.5px; cursor: pointer; transition: 0.15s;
+    box-shadow: 0 1px 2px rgba(19, 22, 45, 0.18);
+  }
+  .btn-navy:hover { background: #1e2246; transform: translateY(-1px); }
+  .btn-soft {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.14s;
+  }
+  .btn-soft:hover { border-color: var(--border-strong); color: var(--navy); background: var(--subtle); }
+
+  /* Main Container */
+  .container { max-width: 1420px; margin: 0 auto; padding: 24px 28px 56px; }
+  @media (max-width: 720px) { .container { padding: 16px 14px 40px; } }
+
+  /* Page Hero Strip */
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .page-eyebrow {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--indigo); margin-bottom: 3px;
+  }
+  .page-title { font-size: 24px; font-weight: 800; color: var(--navy); margin: 0; letter-spacing: -0.025em; }
+  .page-desc { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* KPI Strip */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 1020px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+  }
+  .kpi-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .kpi-val {
+    font-size: 28px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em;
+    margin: 6px 0 4px; font-variant-numeric: tabular-nums;
+  }
+  .kpi-foot { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  /* Analytics Charts Row */
+  .charts-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; margin-bottom: 22px; }
+  @media (max-width: 1080px) { .charts-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow-md); overflow: hidden;
+  }
+  .card-head {
+    padding: 16px 20px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 14.5px; font-weight: 700; color: var(--navy); margin: 0; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .seg-group {
+    display: inline-flex; padding: 3px; background: var(--subtle); border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    padding: 4px 10px; border: 0; border-radius: 6px; background: transparent;
+    color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: 0.14s;
+  }
+  .seg-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+  .card-body { padding: 14px 20px 18px; position: relative; }
+
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-2); margin-bottom: 8px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .chart-svg { width: 100%; height: 270px; display: block; }
+  .dot-pt { cursor: pointer; transition: r 0.12s, opacity 0.12s; }
+  .dot-pt:hover { opacity: 1 !important; }
+
+  .tooltip {
+    position: fixed; z-index: 60; pointer-events: none; display: none;
+    background: var(--navy); color: #ffffff; border-radius: 8px; padding: 9px 12px;
+    font-size: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); min-width: 190px;
+  }
+  .tooltip.show { display: block; }
+
+  /* Breakdown Bars */
+  .bar-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .bar-row-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .bar-track { height: 9px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+
+  /* Universe Table Card */
+  .table-controls {
+    padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--canvas);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .controls-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+  .search-input {
+    width: 260px; max-width: 100%; padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+    font-size: 13px; outline: none;
+  }
+  .search-input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+  .select-sm {
+    padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--ink); font-size: 12.5px; outline: none;
+  }
+  .table-wrap { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+  table.univ-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.univ-tbl th {
+    position: sticky; top: 0; z-index: 5; background: var(--subtle);
+    padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+    border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  table.univ-tbl th:hover { color: var(--navy); }
+  table.univ-tbl td {
+    padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; white-space: nowrap;
+  }
+  table.univ-tbl tbody tr { cursor: pointer; transition: background 0.1s; }
+  table.univ-tbl tbody tr:hover { background: #f8fafc; }
+  table.univ-tbl tbody tr.active-row { background: var(--indigo-soft); }
+  .mono { font-family: var(--mono); }
+
+  .pill-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .pill-valued { background: var(--emerald-soft); color: var(--emerald); }
+  .pill-abstain { background: var(--amber-soft); color: var(--amber); }
+  .pill-fail { background: var(--rose-soft); color: var(--rose); }
+  .pill-sector { background: var(--subtle); color: var(--ink-2); }
+
+  /* Slide-Over Inspector Drawer */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 45; background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+    width: min(740px, 100vw); background: var(--canvas);
+    border-left: 1px solid var(--border); box-shadow: var(--shadow-drawer);
+    transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex; flex-direction: column;
-    height: calc(100vh - 110px); position: sticky; top: 16px;
   }
-  @media (max-width: 1000px) { .blotter { position: static; height: 380px; } }
-  .blotter-head {
-    padding: 12px 14px; border-bottom: 1px solid var(--rule-strong); background: var(--tint);
-  }
-  .blotter-top {
-    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
-  }
-  .blotter-title {
-    font-family: var(--mono); font-size: 11px; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase;
-  }
-  .blotter-stat { font-family: var(--mono); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .search-box {
-    width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 2px;
-    background: var(--sheet); color: var(--ink); font-family: var(--mono); font-size: 12px; outline: none;
-  }
-  .search-box:focus { border-color: var(--ink); }
-  .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 4px; margin-top: 8px; align-items: center;
-  }
-  .tab-btn {
-    padding: 4px 6px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink-2);
-    font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-    cursor: pointer; border-radius: 2px;
-  }
-  .tab-btn.active { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
-  .sector-sel {
-    padding: 4px 6px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink);
-    font-family: var(--mono); font-size: 10.5px; border-radius: 2px;
-  }
-  .tape { flex: 1; overflow-y: auto; }
-  .tape::-webkit-scrollbar { width: 6px; }
-  .tape::-webkit-scrollbar-thumb { background: var(--rule); }
-  .tape-row {
-    width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px;
-    padding: 8px 12px; border: 0; border-bottom: 1px solid var(--rule); border-left: 3px solid transparent;
-    background: transparent; text-align: left; cursor: pointer; font-family: inherit; color: inherit;
-  }
-  .tape-row:hover { background: var(--paper); }
-  .tape-row.selected { background: var(--tint); border-left-color: var(--ink); }
-  .tape-id { font-family: var(--mono); font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .tape-sub { font-size: 11px; color: var(--muted); }
-  .tape-px { font-family: var(--mono); font-size: 12.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-  .tape-tag { font-family: var(--mono); font-size: 10px; text-align: right; text-transform: uppercase; }
-  .tag-ok { color: var(--forest); }
-  .tag-abstain { color: var(--copper); }
+  .drawer.open { transform: translateX(0); }
 
-  /* Right Tear Sheet */
-  .sheet {
-    background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 3px;
-    overflow: hidden;
+  .drawer-head {
+    padding: 16px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px 24px 36px; display: flex; flex-direction: column; gap: 16px; }
+  .close-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .close-btn:hover { background: var(--subtle); color: var(--navy); }
 
-  /* Term Sheet Header */
-  .term-head {
-    padding: 18px 22px 14px; border-bottom: 1px solid var(--rule-strong);
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;
-    background: linear-gradient(180deg, var(--sheet) 0%, var(--paper) 100%);
+  .d-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; box-shadow: var(--shadow-sm);
   }
-  .bond-headline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .bond-code { font-family: var(--mono); font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-  .stamp {
-    display: inline-block; padding: 2px 8px; border: 1.5px solid; border-radius: 2px;
-    font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .stamp.valued { color: var(--forest); border-color: var(--forest); background: var(--forest-bg); }
-  .stamp.abstain { color: var(--copper); border-color: var(--copper); background: var(--copper-bg); }
-  .stamp.fail { color: var(--crimson); border-color: var(--crimson); background: var(--crimson-bg); }
+  .d-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; }
 
-  .quick-samples { display: flex; gap: 6px; flex-wrap: wrap; }
-  .btn-outline {
-    padding: 5px 10px; border: 1px solid var(--rule-strong); background: var(--sheet);
-    color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 600;
-    cursor: pointer; border-radius: 2px;
-  }
-  .btn-outline:hover { background: var(--tint); }
+  .spec-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .spec-box { padding: 8px 10px; border-radius: 8px; background: var(--canvas); border: 1px solid var(--border); }
+  .spec-k { font-size: 11px; color: var(--muted); }
+  .spec-v { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--navy); margin-top: 2px; }
 
-  .prospectus-grid {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-    border-bottom: 1px solid var(--rule-strong); background: var(--paper);
-  }
-  @media (max-width: 820px) { .prospectus-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .p-cell {
-    padding: 8px 14px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-  }
-  .p-cell:last-child { border-right: 0; }
-  .p-k { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-  .p-v { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-  /* Policy Ribbon */
-  .policy-bar {
-    padding: 14px 22px; border-bottom: 1px solid var(--rule); background: var(--tint);
-  }
-  .policy-top {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
-  }
-  .sec-title {
-    font-family: var(--mono); font-size: 11px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); margin: 0;
-  }
-  .alpha-tabs { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 2px; overflow: hidden; background: var(--sheet); }
-  .alpha-tab {
-    padding: 4px 10px; border: 0; border-right: 1px solid var(--rule); background: transparent;
-    color: var(--ink-2); font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer;
-  }
-  .alpha-tab:last-child { border-right: 0; }
-  .alpha-tab.active { background: var(--ink); color: var(--sheet); }
-
-  .inputs-row {
-    display: grid; grid-template-columns: 1.1fr 1.4fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: start;
-  }
-  @media (max-width: 1160px) { .inputs-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .inputs-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .policy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .policy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .fld { display: flex; flex-direction: column; gap: 4px; }
-  .fld label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); display: flex; justify-content: space-between; }
+  .fld label { font-size: 11px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; }
   .fld input[type="text"], .fld input[type="number"] {
-    width: 100%; padding: 6px 8px; border: 1px solid var(--rule); border-bottom: 2px solid var(--ink-2);
-    border-radius: 2px; background: var(--sheet); color: var(--ink);
-    font-family: var(--mono); font-size: 12.5px; font-weight: 600; outline: none;
+    width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--navy); font-family: var(--mono); font-size: 12.5px; font-weight: 600; outline: none;
   }
-  .fld input:focus { border-color: var(--ink); border-bottom-color: var(--forest); }
-  .fld input[type="range"] { width: 100%; accent-color: var(--ink); margin: 3px 0 0; cursor: pointer; }
-  .run-btn {
-    padding: 8px 16px; border: 1px solid var(--ink); background: var(--ink); color: var(--sheet);
-    font-family: var(--mono); font-size: 11.5px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.06em; border-radius: 2px; cursor: pointer; height: 34px;
-  }
-  .run-btn:hover { background: var(--forest); border-color: var(--forest); }
-  .run-btn:disabled { opacity: 0.5; cursor: wait; }
+  .fld input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+  .fld input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; }
 
-  .policy-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; flex-wrap: wrap;
-    font-size: 11.5px; color: var(--ink-2);
-  }
-  .err-strip {
-    display: none; padding: 10px 22px; background: var(--crimson-bg); border-bottom: 1px solid var(--crimson);
-    color: var(--crimson); font-family: var(--mono); font-size: 12px; font-weight: 600;
-  }
-  .err-strip.show { display: block; }
+  .price-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+  .price-num { font-size: 36px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .meter { height: 7px; width: 130px; border-radius: 999px; background: var(--subtle); overflow: hidden; margin-top: 6px; }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); border-radius: 999px; transition: width 0.2s; }
 
-  /* Valuation Hero Section */
-  .val-band {
-    display: grid; grid-template-columns: 1.05fr 1.25fr 0.9fr; border-bottom: 1px solid var(--rule-strong);
-  }
-  @media (max-width: 960px) { .val-band { grid-template-columns: 1fr; } }
-  .val-col { padding: 20px 22px; border-right: 1px solid var(--rule); }
-  .val-col:last-child { border-right: 0; }
+  .gates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .gate-box { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--canvas); }
+  .gate-box.hit { border-color: #fda4af; background: var(--rose-soft); }
+  .gate-box.ok { border-color: #a7f3d0; background: #f0fdf4; }
 
-  .big-price {
-    font-family: var(--sans); font-size: 40px; font-weight: 800; letter-spacing: -0.03em;
-    line-height: 1.05; margin: 8px 0 6px; font-variant-numeric: tabular-nums;
-  }
-  .band-line { font-family: var(--mono); font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .conf-row { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--rule); }
-  .conf-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; margin-bottom: 5px; }
-  .tick-bar { height: 10px; background: var(--tint); border: 1px solid var(--rule); position: relative; }
-  .tick-fill { height: 100%; background: var(--forest); transition: width 0.2s ease; }
+  .mini-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .mini-tbl th, .mini-tbl td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; font-size: 12px; }
+  .mini-tbl th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); }
 
-  .caliper-svg { width: 100%; height: 104px; display: block; margin-top: 6px; }
-
-  .yield-spread-stack { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
-  .ys-item { padding-bottom: 12px; border-bottom: 1px dashed var(--rule); }
-  .ys-item:last-child { padding-bottom: 0; border-bottom: 0; }
-  .ys-val { font-family: var(--sans); font-size: 24px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .ys-sub { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-
-  /* 5-Gate Audit Strip */
-  .gates-strip {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    border-bottom: 1px solid var(--rule-strong); background: var(--paper);
+  .hash-pill {
+    padding: 8px 10px; border-radius: 8px; background: var(--subtle); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--navy);
   }
-  @media (max-width: 820px) { .gates-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .gate-cell {
-    padding: 11px 14px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  .err-box {
+    display: none; padding: 10px 14px; border-radius: 8px; background: var(--rose-soft);
+    border: 1px solid #fda4af; color: var(--rose); font-size: 12.5px; font-weight: 600;
   }
-  .gate-cell:last-child { border-right: 0; }
-  .gate-cell.triggered { background: var(--crimson-bg); }
-  .gate-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .gate-lbl { font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--ink-2); }
-  .gate-st { font-family: var(--mono); font-size: 10.5px; font-weight: 700; }
-  .gate-st.ok { color: var(--forest); }
-  .gate-st.bad { color: var(--crimson); }
-  .gate-det { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
-
-  .abstain-note {
-    padding: 10px 22px; background: var(--copper-bg); border-bottom: 1px solid var(--copper);
-    font-family: var(--mono); font-size: 12px; color: var(--copper); font-weight: 600;
-  }
-
-  /* Lower Analytical Grid */
-  .lower-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; border-bottom: 1px solid var(--rule-strong); }
-  @media (max-width: 900px) { .lower-grid { grid-template-columns: 1fr; } }
-  .lower-pane { padding: 18px 22px; border-right: 1px solid var(--rule); }
-  .lower-pane:last-child { border-right: 0; }
-
-  table.ledger-tbl { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
-  table.ledger-tbl th, table.ledger-tbl td {
-    padding: 7px 6px; border-bottom: 1px solid var(--rule); text-align: left; font-size: 12px;
-  }
-  table.ledger-tbl th {
-    font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--muted); border-bottom: 1px solid var(--rule-strong);
-  }
-  table.ledger-tbl td.mono { font-family: var(--mono); font-weight: 600; }
-
-  .kv-list { margin-top: 10px; }
-  .kv-row {
-    display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0;
-    border-bottom: 1px dotted var(--rule); font-size: 12.5px;
-  }
-  .kv-row:last-child { border-bottom: 0; }
-  .kv-k { color: var(--ink-2); }
-  .kv-v { font-family: var(--mono); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-  /* Certificate Receipt Footer */
-  .cert-footer { padding: 16px 22px; background: var(--paper); }
-  .cert-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .cert-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
-  @media (max-width: 720px) { .cert-boxes { grid-template-columns: 1fr; } }
-  .receipt-box {
-    padding: 9px 12px; border: 1px solid var(--rule); background: var(--sheet);
-    font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--ink);
-  }
-  .receipt-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 3px; }
-  details.payload { margin-top: 12px; }
-  details.payload summary { font-family: var(--mono); font-size: 11px; font-weight: 700; cursor: pointer; color: var(--ink-2); }
-  pre.payload-pre {
-    margin: 8px 0 0; padding: 12px; background: #1c1a17; color: #eae4d7;
-    font-family: var(--mono); font-size: 11.5px; overflow-x: auto; max-height: 280px; border-radius: 2px;
+  .err-box.show { display: block; }
+  pre.raw-pre {
+    margin: 8px 0 0; padding: 12px; border-radius: 8px; background: var(--navy); color: #e2e8f0;
+    font-family: var(--mono); font-size: 11.5px; overflow-x: auto; max-height: 260px;
   }
 </style>
 </head>
 <body>
 
-<header class="masthead">
-  <div class="masthead-inner">
-    <div>
-      <div class="kicker">Yubi Wealth · Fixed Income Pricing &amp; Uncertainty Desk</div>
-      <h1 class="title">Illiquid Bond Valuation Ledger</h1>
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="yubi-logo">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <line x1="8" y1="8" x2="16" y2="17" stroke="#13162D" stroke-width="3" stroke-linecap="round"/>
+        <line x1="24" y1="8" x2="16" y2="17" stroke="#13162D" stroke-width="3" stroke-linecap="round"/>
+        <line x1="16" y1="17" x2="16" y2="26" stroke="#13162D" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="8" cy="8" r="3.5" fill="#FF5A3C"/>
+        <circle cx="24" cy="8" r="3.5" fill="#06B6D4"/>
+        <circle cx="16" cy="26" r="3.5" fill="#4F46E5"/>
+      </svg>
+      <span class="logo-title">Yubi Wealth</span>
     </div>
-    <div class="desk-strip">
-      <div class="desk-cell">
-        <span class="desk-k">Engine</span>
-        <span class="desk-v"><span id="healthSq" class="status-sq"></span><span id="healthStatus">Connecting</span></span>
-      </div>
-      <div class="desk-cell">
-        <span class="desk-k">Universe</span>
-        <span id="universeSize" class="desk-v">—</span>
-      </div>
-      <div class="desk-cell">
-        <span class="desk-k">Snapshot As-Of</span>
-        <span id="asOfTime" class="desk-v">—</span>
-      </div>
-      <div class="desk-cell">
-        <span class="desk-k">Model Digest</span>
-        <span id="modelHash" class="desk-v" title="">—</span>
-      </div>
+    <span class="logo-sub">Illiquid Bond Valuation &amp; Conformal Uncertainty</span>
+  </div>
+
+  <div class="nav-right">
+    <span class="meta-pill"><span id="healthDot" class="pulse"></span>Engine <strong id="healthStatus">Connecting</strong></span>
+    <span class="meta-pill">As-Of <strong id="asOfTime">—</strong></span>
+    <span class="meta-pill">Model <strong id="modelHash" class="mono" title="">—</strong></span>
+    <button class="btn-navy" type="button" onclick="openInspector('B00002')">Inspect Bond / What-If</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-head">
+    <div>
+      <div class="page-eyebrow">Point-in-Time Portfolio Intelligence</div>
+      <h1 class="page-title">Fixed-Income Valuation Overview</h1>
+      <p class="page-desc">Click any bond in the spread term structure or table below to run live what-if policy checks and inspect certificates.</p>
+    </div>
+    <div class="quick-actions">
+      <button class="btn-soft" type="button" onclick="openInspector('B00002')">Sample Valued (B00002)</button>
+      <button class="btn-soft" type="button" onclick="openInspector('B00000')">Sample Abstain (B00000)</button>
     </div>
   </div>
-</header>
 
-<div class="workspace">
-  <!-- Bond Tape -->
-  <aside class="blotter">
-    <div class="blotter-head">
-      <div class="blotter-top">
-        <span class="blotter-title">Bond Blotter</span>
-        <span id="universeCounts" class="blotter-stat">—</span>
+  <!-- 4 Portfolio KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,var(--emerald),var(--cyan));"></div>
+      <div class="kpi-label">Active Universe Coverage</div>
+      <div id="kpiCoverage" class="kpi-val">—</div>
+      <div id="kpiCovSub" class="kpi-foot">Loading snapshot…</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,var(--indigo),var(--cyan));"></div>
+      <div class="kpi-label">Median Clean Price</div>
+      <div id="kpiPrice" class="kpi-val">—</div>
+      <div id="kpiPriceSub" class="kpi-foot">Valued instruments</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,var(--coral),#fbbf24);"></div>
+      <div class="kpi-label">Median Credit Spread</div>
+      <div id="kpiSpread" class="kpi-val">—</div>
+      <div id="kpiSpreadSub" class="kpi-foot">Over Nelson-Siegel curve</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,var(--navy),var(--indigo));"></div>
+      <div class="kpi-label">Mean Confidence Score</div>
+      <div id="kpiConf" class="kpi-val">—</div>
+      <div id="kpiConfSub" class="kpi-foot">90% nominal conformal</div>
+    </div>
+  </section>
+
+  <!-- Visual Analytics Row -->
+  <section class="charts-grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Credit Spread Term Structure</h2>
+          <div class="card-sub">Years to maturity vs. credit spread (bps) · click any point to inspect</div>
+        </div>
+        <div class="seg-group" role="group" aria-label="Color scatter by">
+          <button class="seg-btn active" type="button" data-color="sector" onclick="setScatterColor('sector', this)">By Sector</button>
+          <button class="seg-btn" type="button" data-color="status" onclick="setScatterColor('status', this)">By Status</button>
+        </div>
       </div>
-      <input id="searchBox" class="search-box" type="search" placeholder="Filter ID, issuer, sector…" aria-label="Search bonds">
-      <div class="tabs">
-        <button class="tab-btn active" data-filter="ALL" type="button">All</button>
-        <button class="tab-btn" data-filter="VALUED" type="button">Valued</button>
-        <button class="tab-btn" data-filter="ABSTAIN" type="button">Abstain</button>
-        <select id="sectorFilter" class="sector-sel" aria-label="Filter by sector">
-          <option value="ALL">Sector</option>
+      <div class="card-body">
+        <div id="scatterLegend" class="chart-legend"></div>
+        <svg id="termChart" class="chart-svg" viewBox="0 0 680 270" aria-label="Credit spread term structure chart"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Uncertainty &amp; Gate Diagnostics</h2>
+          <div class="card-sub">Staleness impact &amp; why sparse bonds abstain</div>
+        </div>
+        <div class="seg-group" role="group" aria-label="Right chart mode">
+          <button class="seg-btn active" type="button" onclick="setRightTab('width', this)">Width vs. Age</button>
+          <button class="seg-btn" type="button" onclick="setRightTab('gates', this)">Abstention Drivers</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="rightChartWrap">
+          <svg id="widthChart" class="chart-svg" viewBox="0 0 480 270" aria-label="Interval width vs quote age"></svg>
+        </div>
+        <div id="gatesBreakdown" style="display:none;min-height:270px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Bond Universe Table -->
+  <section class="card">
+    <div class="table-controls">
+      <div class="controls-left">
+        <input id="searchBox" class="search-input" type="search" placeholder="Search bond ID, issuer, or sector…" aria-label="Search bonds">
+        <div class="seg-group">
+          <button class="seg-btn active" type="button" data-status="ALL">All</button>
+          <button class="seg-btn" type="button" data-status="VALUED">Valued</button>
+          <button class="seg-btn" type="button" data-status="ABSTAIN">Abstain</button>
+        </div>
+        <select id="sectorFilter" class="select-sm" aria-label="Filter by sector">
+          <option value="ALL">All Sectors</option>
+        </select>
+        <select id="ratingFilter" class="select-sm" aria-label="Filter by rating">
+          <option value="ALL">All Ratings</option>
         </select>
       </div>
+      <div id="tableCount" style="font-size:12px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;">—</div>
     </div>
-    <div id="bondList" class="tape" role="listbox" aria-label="Bonds"></div>
-  </aside>
+    <div class="table-wrap">
+      <table class="univ-tbl">
+        <thead>
+          <tr>
+            <th data-sort="id">Bond</th>
+            <th data-sort="rating">Rating</th>
+            <th data-sort="sector">Sector</th>
+            <th data-sort="coupon">Coupon</th>
+            <th data-sort="yearsToMaturity">Maturity</th>
+            <th data-sort="ageDays">Quote Age</th>
+            <th data-sort="spread">Spread (bps)</th>
+            <th data-sort="defaultPoint">Clean Price</th>
+            <th>90% Band</th>
+            <th data-sort="defaultConfidence">Confidence</th>
+            <th data-sort="defaultStatus">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
 
-  <!-- Valuation Tear Sheet -->
-  <main class="sheet">
-    <div class="term-head">
-      <div class="bond-headline">
-        <span id="hdrBondId" class="bond-code">B00002</span>
-        <span id="hdrStatus" class="stamp valued">VALUED</span>
-        <span id="hdrIssuer" style="font-family:var(--mono);font-size:12px;color:var(--ink-2);">—</span>
+<div id="tooltip" class="tooltip"></div>
+
+<!-- Slide-Over Bond Inspector & What-If Drawer -->
+<div id="backdrop" class="backdrop" onclick="closeInspector()"></div>
+<aside id="drawer" class="drawer" aria-label="Bond Valuation Inspector">
+  <div class="drawer-head">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="dBondId" class="mono" style="font-size:20px;font-weight:800;color:var(--navy);">B00002</span>
+      <span id="dStatus" class="pill-badge pill-valued">VALUED</span>
+      <span id="dSub" style="font-size:12px;color:var(--muted);">—</span>
+    </div>
+    <button class="close-btn" type="button" aria-label="Close inspector" onclick="closeInspector()">×</button>
+  </div>
+
+  <div class="drawer-body">
+    <div id="dError" class="err-box" role="alert"></div>
+
+    <!-- Contract Specs -->
+    <div class="d-card">
+      <h3 class="d-title">Contract &amp; Observable Snapshot</h3>
+      <div id="dSpecs" class="spec-strip"></div>
+    </div>
+
+    <!-- Price Hero + Interval SVG -->
+    <div class="d-card">
+      <div class="price-hero">
+        <div>
+          <div class="d-title" style="margin-bottom:4px;">Clean Price Estimate (per 100 face)</div>
+          <div id="dPrice" class="price-num">—</div>
+          <div id="dBandText" style="font-size:12px;color:var(--ink-2);margin-top:4px;font-variant-numeric:tabular-nums;">—</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="d-title" style="margin-bottom:2px;">Confidence Score</div>
+          <div id="dConf" class="mono" style="font-size:20px;font-weight:800;color:var(--indigo);">—</div>
+          <div class="meter"><div id="dConfBar" class="meter-fill" style="width:0%"></div></div>
+        </div>
       </div>
-      <div class="quick-samples">
-        <button class="btn-outline" type="button" onclick="selectBond('B00002')">Valued Sample (B00002)</button>
-        <button class="btn-outline" type="button" onclick="selectBond('B00000')">Abstain Sample (B00000)</button>
+
+      <svg id="dIntervalSvg" viewBox="0 0 560 88" style="width:100%;height:88px;margin-top:12px;display:block;" aria-label="Clean price conformal interval"></svg>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+        <div class="spec-box">
+          <div class="spec-k">Yield to Maturity</div>
+          <div id="dYield" class="spec-v" style="font-size:15px;">—</div>
+          <div id="dYieldBand" class="mono" style="font-size:11px;color:var(--muted);">—</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-k">Credit Spread</div>
+          <div id="dSpread" class="spec-v" style="font-size:15px;">—</div>
+          <div id="dSpreadBand" class="mono" style="font-size:11px;color:var(--muted);">—</div>
+        </div>
       </div>
     </div>
 
-    <div id="prospectusGrid" class="prospectus-grid">
-      <div class="p-cell"><div class="p-k">Rating</div><div id="pRating" class="p-v">—</div></div>
-      <div class="p-cell"><div class="p-k">Sector</div><div id="pSector" class="p-v">—</div></div>
-      <div class="p-cell"><div class="p-k">Coupon / Freq</div><div id="pCoupon" class="p-v">—</div></div>
-      <div class="p-cell"><div class="p-k">Maturity</div><div id="pMaturity" class="p-v">—</div></div>
-      <div class="p-cell"><div class="p-k">Day Count</div><div id="pDayCount" class="p-v">—</div></div>
-      <div class="p-cell"><div class="p-k">Security / Size</div><div id="pSize" class="p-v">—</div></div>
-    </div>
-
-    <!-- Policy Controls -->
-    <section class="policy-bar">
-      <div class="policy-top">
-        <h2 class="sec-title">What-If Conformal &amp; Evidence Policy</h2>
-        <div class="alpha-tabs" role="group" aria-label="Confidence presets">
-          <button class="alpha-tab" type="button" data-alpha="0.2" onclick="setAlphaPreset(0.2)">80% (0.20)</button>
-          <button class="alpha-tab active" type="button" data-alpha="0.1" onclick="setAlphaPreset(0.1)">90% (0.10)</button>
-          <button class="alpha-tab" type="button" data-alpha="0.05" onclick="setAlphaPreset(0.05)">95% (0.05)</button>
-          <button class="alpha-tab" type="button" data-alpha="0.01" onclick="setAlphaPreset(0.01)">99% (0.01)</button>
+    <!-- What-If Controls -->
+    <div class="d-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="d-title" style="margin:0;">What-If Policy Controls</h3>
+        <div class="seg-group">
+          <button class="seg-btn" type="button" data-alpha="0.2" onclick="setAlphaPreset(0.2)">80%</button>
+          <button class="seg-btn active" type="button" data-alpha="0.1" onclick="setAlphaPreset(0.1)">90%</button>
+          <button class="seg-btn" type="button" data-alpha="0.05" onclick="setAlphaPreset(0.05)">95%</button>
+          <button class="seg-btn" type="button" data-alpha="0.01" onclick="setAlphaPreset(0.01)">99%</button>
         </div>
       </div>
 
       <form id="policyForm">
-        <div class="inputs-row">
+        <div class="policy-grid">
           <div class="fld">
             <label for="bond">Bond ID</label>
             <input id="bond" type="text" value="B00002" required>
           </div>
           <div class="fld">
-            <label for="alpha">Miscoverage <span style="text-transform:none;">α</span> <span id="covLabel" style="color:var(--forest);font-weight:700;">90.0%</span></label>
+            <label for="alpha">Miscoverage α <span id="covLabel" style="color:var(--indigo);font-weight:700;">90.0%</span></label>
             <input id="alpha" type="number" min="0.001" max="0.999" step="any" value="0.1" required>
             <input id="alphaSlider" type="range" min="0.01" max="0.50" step="0.01" value="0.1" aria-label="Miscoverage alpha slider">
           </div>
@@ -426,121 +515,83 @@
             <input id="age" type="number" min="0" step="1" value="180" required>
           </div>
           <div class="fld">
-            <label for="ood">Max OOD</label>
+            <label for="ood">Max OOD Score</label>
             <input id="ood" type="number" min="0.1" step="0.1" value="8" required>
           </div>
-          <button id="submitBtn" class="run-btn" type="submit" style="margin-top:18px;">Run Pricing</button>
         </div>
-
-        <div class="policy-foot">
-          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--mono);font-size:11px;">
-            <input id="autoRun" type="checkbox" checked> Live-reprice on input change
+        <div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button id="submitBtn" class="btn-navy" type="submit">Recompute Valuation</button>
+          <button id="resetBtn" class="btn-soft" type="button">Reset Defaults</button>
+          <label style="margin-left:auto;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="autoRun" type="checkbox" checked> Live update
           </label>
-          <button id="resetBtn" class="btn-outline" type="button">Reset Default Policy</button>
         </div>
       </form>
-    </section>
+    </div>
 
-    <div id="errorBanner" class="err-strip" role="alert"></div>
+    <!-- 5 Safety Gates -->
+    <div class="d-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 class="d-title" style="margin:0;">Safety &amp; Evidence Gates</h3>
+        <span id="dGatePill" class="pill-badge pill-valued">All Pass</span>
+      </div>
+      <div id="dGates" class="gates-grid"></div>
+      <div id="dReasonText" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:600;"></div>
+    </div>
 
-    <!-- Hero Valuation Spread -->
-    <section class="val-band">
-      <div class="val-col">
-        <div class="sec-title">Clean Price Point Estimate</div>
-        <div id="pricePoint" class="big-price">—</div>
-        <div id="priceBandText" class="band-line">Conformal interval: —</div>
-        <div class="conf-row">
-          <div class="conf-head">
-            <span>Evidence Confidence Score</span>
-            <strong id="confValue" style="color:var(--forest);">—</strong>
-          </div>
-          <div class="tick-bar"><div id="confBar" class="tick-fill" style="width:0%"></div></div>
+    <!-- Multi-Alpha Nesting -->
+    <div class="d-card">
+      <h3 class="d-title">Conformal Nesting Ladder (80% ⊂ 90% ⊂ 95%)</h3>
+      <table class="mini-tbl">
+        <thead><tr><th>Level</th><th>α</th><th>Clean Price Interval</th><th>Width</th><th>Status</th></tr></thead>
+        <tbody id="dNestRows"></tbody>
+      </table>
+    </div>
+
+    <!-- SHA-256 Certificate -->
+    <div class="d-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="d-title" style="margin:0;">SHA-256 Integrity Certificate</h3>
+        <div style="display:flex;gap:6px;">
+          <button id="copyCertBtn" class="btn-soft" type="button">Copy SHA-256</button>
+          <button id="copyJsonBtn" class="btn-soft" type="button">Copy JSON</button>
         </div>
       </div>
-
-      <div class="val-col">
-        <div class="sec-title">Exact Repriced Price Caliper</div>
-        <svg id="intervalSvg" class="caliper-svg" viewBox="0 0 460 104" aria-label="Clean price conformal interval"></svg>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
-          Exact monotone endpoint repricing from spread interval without duration linearization.
-        </div>
+      <div style="display:grid;gap:8px;">
+        <div class="hash-pill"><div style="font-family:var(--sans);font-size:10px;color:var(--muted);margin-bottom:2px;">VALUATION CERTIFICATE</div><span id="certSha">—</span></div>
+        <div class="hash-pill"><div style="font-family:var(--sans);font-size:10px;color:var(--muted);margin-bottom:2px;">SNAPSHOT DIGEST</div><span id="snapSha">—</span></div>
       </div>
-
-      <div class="val-col yield-spread-stack">
-        <div class="ys-item">
-          <div class="sec-title">Implied Yield to Maturity</div>
-          <div id="yieldVal" class="ys-val">—</div>
-          <div id="yieldBand" class="ys-sub">—</div>
-        </div>
-        <div class="ys-item">
-          <div class="sec-title">Matched-Maturity Spread</div>
-          <div id="spreadVal" class="ys-val">—</div>
-          <div id="spreadBand" class="ys-sub">—</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5-Gate Audit Strip -->
-    <section id="gatesGrid" class="gates-strip"></section>
-    <div id="reasonBox" class="abstain-note" style="display:none;"></div>
-
-    <!-- Lower Analytical Section -->
-    <section class="lower-grid">
-      <div class="lower-pane">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <h3 class="sec-title">Multi-Alpha Conformal Nesting</h3>
-          <span style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">80% ⊂ 90% ⊂ 95%</span>
-        </div>
-        <svg id="nestingSvg" viewBox="0 0 480 104" style="width:100%;height:104px;margin-top:8px;display:block;" aria-label="Nested conformal intervals"></svg>
-        <table class="ledger-tbl">
-          <thead><tr><th>Coverage</th><th style="text-transform:none;">α</th><th>Clean Price Interval</th><th>Width</th><th>Status</th></tr></thead>
-          <tbody id="nestingRows"></tbody>
-        </table>
-      </div>
-
-      <div class="lower-pane">
-        <h3 class="sec-title">Point-in-Time Snapshot Features</h3>
-        <div id="featuresGrid" class="kv-list"></div>
-      </div>
-    </section>
-
-    <!-- Integrity Certificate Receipt -->
-    <footer class="cert-footer">
-      <div class="cert-top">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <h3 class="sec-title">SHA-256 Integrity Certificate</h3>
-          <span class="stamp valued">Replayable Digest</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button id="copyCertBtn" class="btn-outline" type="button">Copy Certificate SHA</button>
-          <button id="copyJsonBtn" class="btn-outline" type="button">Copy JSON</button>
-        </div>
-      </div>
-      <div class="cert-boxes">
-        <div class="receipt-box"><div class="receipt-lbl">Valuation Certificate (SHA-256)</div><span id="certSha">—</span></div>
-        <div class="receipt-box"><div class="receipt-lbl">Immutable Ledger Snapshot</div><span id="snapSha">—</span></div>
-      </div>
-      <details class="payload">
-        <summary>Inspect Raw Valuation &amp; Certificate JSON</summary>
-        <pre id="rawJson" class="payload-pre">Ready.</pre>
+      <details style="margin-top:10px;">
+        <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--indigo);">View Raw JSON Payload</summary>
+        <pre id="rawJson" class="raw-pre">Ready.</pre>
       </details>
-    </footer>
-  </main>
-</div>
+    </div>
+  </div>
+</aside>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   let universe = [];
+  let scatterColor = 'sector';
+  let rightTab = 'width';
   let statusFilter = 'ALL';
-  let lastPayload = null;
-  let lastCert = null;
+  let sortKey = 'id';
+  let sortAsc = true;
+  let selectedId = null;
   let debounceTimer = null;
 
+  const SECTOR_COLORS = { FINANCE: '#4f46e5', INFRA: '#0891b2', INDUSTRIAL: '#ff5a3c' };
   const fmt = (v, d = 4) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : Number(v).toFixed(d);
-  const fmtPct = (v, d = 3) => (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(d) + '%';
-  const fmtBps = (v, d = 1) => (v === null || v === undefined) ? '—' : (Number(v) * 10000).toFixed(d) + ' bps';
+  const fmtPct = (v, d = 2) => (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(d) + '%';
+  const fmtBps = (v, d = 1) => (v === null || v === undefined) ? '—' : (Number(v) * 10000).toFixed(d);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const median = arr => {
+    if (!arr.length) return null;
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
 
   async function init() {
     try {
@@ -548,71 +599,291 @@
       const health = await hRes.json();
       universe = await bRes.json();
       $('healthStatus').textContent = health.status || 'UP';
-      $('universeSize').textContent = `${health.bonds ?? universe.length} bonds`;
       $('modelHash').textContent = (health.modelVersion || '').slice(0, 10) + '…';
       $('modelHash').title = health.modelVersion || '';
       if (universe.length && universe[0].valuationTime) {
         $('asOfTime').textContent = universe[0].valuationTime.replace('T00:00:00Z', ' UTC');
       }
-      const sectors = [...new Set(universe.map(b => b.sector))].sort();
-      const sel = $('sectorFilter');
-      sectors.forEach(s => {
-        const o = document.createElement('option');
-        o.value = s; o.textContent = s; sel.appendChild(o);
-      });
-      renderUniverse();
-      const initial = universe.find(b => b.id === 'B00002') ? 'B00002' : (universe[0]?.id || 'B00001');
-      selectBond(initial);
+
+      populateFilters();
+      renderKpis();
+      renderTermChart();
+      renderWidthChart();
+      renderGatesBreakdown();
+      renderTable();
     } catch (err) {
-      $('healthSq').classList.add('err');
+      $('healthDot').classList.add('err');
       $('healthStatus').textContent = 'Offline';
-      showError('Could not load engine metadata: ' + err.message);
     }
   }
 
-  function renderUniverse() {
-    const q = $('searchBox').value.trim().toLowerCase();
-    const sector = $('sectorFilter').value;
-    const valuedCount = universe.filter(b => b.defaultStatus === 'VALUED').length;
-    $('universeCounts').textContent = `${valuedCount}/${universe.length} valued`;
+  function populateFilters() {
+    const sectors = [...new Set(universe.map(b => b.sector))].sort();
+    const sSel = $('sectorFilter');
+    sectors.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sSel.appendChild(o); });
+    const ratings = [...new Set(universe.map(b => b.rating))].sort((a, b) => a - b);
+    const rSel = $('ratingFilter');
+    ratings.forEach(r => { const o = document.createElement('option'); o.value = String(r); o.textContent = `Rating ${r}`; rSel.appendChild(o); });
+  }
 
-    const filtered = universe.filter(b => {
+  function renderKpis() {
+    const valued = universe.filter(b => b.defaultStatus === 'VALUED');
+    const abstained = universe.length - valued.length;
+    const covPct = universe.length ? ((valued.length / universe.length) * 100).toFixed(1) : '0.0';
+    $('kpiCoverage').textContent = `${valued.length} / ${universe.length}`;
+    $('kpiCovSub').textContent = `${covPct}% valued · ${abstained} gated to ABSTAIN`;
+
+    const prices = valued.map(b => b.defaultPoint).filter(Number.isFinite);
+    const medP = median(prices);
+    $('kpiPrice').textContent = medP != null ? fmt(medP, 2) : '—';
+    $('kpiPriceSub').textContent = prices.length ? `Range ${fmt(Math.min(...prices), 2)} – ${fmt(Math.max(...prices), 2)}` : 'No valued bonds';
+
+    const spreads = valued.map(b => b.defaultSpread ?? b.lastSpread).filter(Number.isFinite);
+    const medS = median(spreads);
+    $('kpiSpread').textContent = medS != null ? `+${fmtBps(medS, 1)} bps` : '—';
+    $('kpiSpreadSub').textContent = spreads.length ? `Range ${fmtBps(Math.min(...spreads), 0)} – ${fmtBps(Math.max(...spreads), 0)} bps` : '—';
+
+    const confs = valued.map(b => b.defaultConfidence).filter(Number.isFinite);
+    const avgC = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : 0;
+    $('kpiConf').textContent = `${(avgC * 100).toFixed(1)}%`;
+    $('kpiConfSub').textContent = `Across ${valued.length} valued instruments`;
+  }
+
+  window.setScatterColor = function(mode, btn) {
+    scatterColor = mode;
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTermChart();
+  };
+
+  window.setRightTab = function(tab, btn) {
+    rightTab = tab;
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('rightChartWrap').style.display = tab === 'width' ? 'block' : 'none';
+    $('gatesBreakdown').style.display = tab === 'gates' ? 'block' : 'none';
+  };
+
+  function renderTermChart() {
+    const leg = $('scatterLegend');
+    if (scatterColor === 'sector') {
+      leg.innerHTML = Object.entries(SECTOR_COLORS).map(([k, c]) =>
+        `<span class="leg-item"><span class="leg-dot" style="background:${c}"></span>${k}</span>`
+      ).join('') + `<span class="leg-item" style="margin-left:auto;color:var(--muted);">Hollow ring = ABSTAIN</span>`;
+    } else {
+      leg.innerHTML = `
+        <span class="leg-item"><span class="leg-dot" style="background:#059669"></span>VALUED</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span>ABSTAIN</span>`;
+    }
+
+    const pts = universe.map(b => ({
+      b,
+      x: b.yearsToMaturity,
+      y: ((b.defaultStatus === 'VALUED' && b.defaultSpread != null) ? b.defaultSpread : b.lastSpread) * 10000
+    })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+
+    const svg = $('termChart');
+    if (!pts.length) { svg.innerHTML = ''; return; }
+    const maxX = Math.max(5, Math.ceil(Math.max(...pts.map(p => p.x)) / 2) * 2);
+    const minY = Math.min(0, Math.floor(Math.min(...pts.map(p => p.y)) / 50) * 50);
+    const maxY = Math.max(100, Math.ceil(Math.max(...pts.map(p => p.y)) / 50) * 50);
+    const mapX = v => 54 + (v / maxX) * 600;
+    const mapY = v => 232 - ((v - minY) / (maxY - minY)) * 206;
+
+    let grid = '';
+    for (let i = 0; i <= 4; i++) {
+      const val = minY + (i / 4) * (maxY - minY);
+      const y = mapY(val);
+      grid += `<line x1="54" y1="${y}" x2="654" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+        <text x="46" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="monospace">${Math.round(val)}</text>`;
+    }
+    for (let i = 0; i <= 5; i++) {
+      const val = (i / 5) * maxX;
+      const x = mapX(val);
+      grid += `<text x="${x}" y="252" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="monospace">${val.toFixed(0)}y</text>`;
+    }
+
+    const dots = pts.map(({ b, x, y }) => {
+      const ok = b.defaultStatus === 'VALUED';
+      const color = scatterColor === 'sector' ? (SECTOR_COLORS[b.sector] || '#4f46e5') : (ok ? '#059669' : '#d97706');
+      const cx = mapX(x), cy = mapY(y);
+      const fill = (scatterColor === 'sector' && !ok) ? '#ffffff' : color;
+      return `<circle class="dot-pt" data-id="${esc(b.id)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ok ? 5.2 : 4.6}"
+        fill="${fill}" fill-opacity="${ok ? 0.82 : 0.95}" stroke="${color}" stroke-width="1.8"/>`;
+    }).join('');
+
+    svg.innerHTML = grid +
+      `<line x1="54" y1="232" x2="654" y2="232" stroke="#cbd5e1"/>` +
+      `<line x1="54" y1="26" x2="54" y2="232" stroke="#cbd5e1"/>` +
+      `<text x="16" y="135" transform="rotate(-90 16 135)" text-anchor="middle" fill="#64748b" font-size="10.5">Spread (bps)</text>` +
+      `<text x="354" y="266" text-anchor="middle" fill="#64748b" font-size="10.5">Years to Maturity</text>` +
+      dots;
+
+    wireDotEvents(svg);
+  }
+
+  function renderWidthChart() {
+    const pts = universe.filter(b => b.defaultStatus === 'VALUED' && b.defaultLower != null && b.defaultUpper != null && b.ageDays < 10000)
+      .map(b => ({ b, x: b.ageDays, y: b.defaultUpper - b.defaultLower }));
+
+    const svg = $('widthChart');
+    if (!pts.length) {
+      svg.innerHTML = `<text x="240" y="135" text-anchor="middle" fill="#64748b" font-size="12">No valued intervals available.</text>`;
+      return;
+    }
+    const maxX = Math.max(30, Math.ceil(Math.max(...pts.map(p => p.x)) / 20) * 20);
+    const maxY = Math.max(1, Math.ceil(Math.max(...pts.map(p => p.y)) * 2) / 2);
+    const mapX = v => 52 + (v / maxX) * 408;
+    const mapY = v => 232 - (v / maxY) * 204;
+
+    let grid = '';
+    for (let i = 0; i <= 4; i++) {
+      const val = (i / 4) * maxY;
+      const y = mapY(val);
+      grid += `<line x1="52" y1="${y}" x2="460" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+        <text x="45" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5" font-family="monospace">${val.toFixed(1)}</text>`;
+    }
+    for (let i = 0; i <= 4; i++) {
+      const val = (i / 4) * maxX;
+      grid += `<text x="${mapX(val)}" y="252" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="monospace">${Math.round(val)}d</text>`;
+    }
+
+    const dots = pts.map(({ b, x, y }) => {
+      const c = SECTOR_COLORS[b.sector] || '#4f46e5';
+      return `<circle class="dot-pt" data-id="${esc(b.id)}" cx="${mapX(x).toFixed(1)}" cy="${mapY(y).toFixed(1)}" r="4.8"
+        fill="${c}" fill-opacity="0.78" stroke="#ffffff" stroke-width="1"/>`;
+    }).join('');
+
+    svg.innerHTML = grid +
+      `<line x1="52" y1="232" x2="460" y2="232" stroke="#cbd5e1"/>` +
+      `<line x1="52" y1="28" x2="52" y2="232" stroke="#cbd5e1"/>` +
+      `<text x="15" y="135" transform="rotate(-90 15 135)" text-anchor="middle" fill="#64748b" font-size="10.5">90% Price Width (pts)</text>` +
+      `<text x="256" y="266" text-anchor="middle" fill="#64748b" font-size="10.5">Days Since Last Trade</text>` +
+      dots;
+
+    wireDotEvents(svg);
+  }
+
+  function renderGatesBreakdown() {
+    const counts = {};
+    const abstained = universe.filter(b => b.defaultStatus === 'ABSTAIN');
+    abstained.forEach(b => (b.defaultReasons || []).forEach(r => counts[r] = (counts[r] || 0) + 1));
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const maxR = entries.length ? entries[0][1] : 1;
+
+    const sectorRows = ['FINANCE', 'INFRA', 'INDUSTRIAL'].map(sec => {
+      const list = universe.filter(b => b.sector === sec);
+      const val = list.filter(b => b.defaultStatus === 'VALUED').length;
+      const pct = list.length ? (val / list.length) * 100 : 0;
+      return `<div>
+        <div class="bar-row-top"><span>${sec}</span><span class="mono">${val}/${list.length} valued (${pct.toFixed(0)}%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${SECTOR_COLORS[sec]}"></div></div>
+      </div>`;
+    }).join('');
+
+    const reasonRows = entries.length ? entries.map(([r, n]) => `
+      <div>
+        <div class="bar-row-top"><span class="mono" style="font-size:11.5px;">${esc(r)}</span><span class="mono">${n} bonds</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(n / maxR) * 100}%;background:var(--coral)"></div></div>
+      </div>`).join('') : '<div style="color:var(--muted);font-size:12px;">Zero abstentions under default policy.</div>';
+
+    $('gatesBreakdown').innerHTML = `
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Abstention Triggers (${abstained.length} bonds)</div>
+      <div class="bar-stack">${reasonRows}</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;">Coverage by Sector</div>
+      <div class="bar-stack">${sectorRows}</div>`;
+  }
+
+  function wireDotEvents(svg) {
+    const tip = $('tooltip');
+    svg.querySelectorAll('.dot-pt').forEach(el => {
+      el.addEventListener('mouseenter', e => {
+        const b = universe.find(x => x.id === el.dataset.id);
+        if (!b) return;
+        const ok = b.defaultStatus === 'VALUED';
+        const spr = ok && b.defaultSpread != null ? fmtBps(b.defaultSpread, 1) : fmtBps(b.lastSpread, 1);
+        tip.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:3px;">
+            <span class="mono">${esc(b.id)}</span>
+            <span style="color:${ok ? '#34d399' : '#fbbf24'}">${b.defaultStatus}</span>
+          </div>
+          <div style="color:#cbd5e1;font-size:11px;">R${b.rating} · ${esc(b.sector)} · ${fmt(b.yearsToMaturity, 1)}y</div>
+          <div style="margin-top:5px;font-size:11.5px;" class="mono">
+            Price: ${ok ? fmt(b.defaultPoint, 3) : 'ABSTAIN'}<br>
+            Spread: ${spr} bps<br>
+            Age: ${b.ageDays > 99999 ? 'No trade' : fmt(b.ageDays, 1) + 'd'}
+          </div>`;
+        tip.classList.add('show');
+        moveTip(e);
+      });
+      el.addEventListener('mousemove', moveTip);
+      el.addEventListener('mouseleave', () => tip.classList.remove('show'));
+      el.addEventListener('click', () => openInspector(el.dataset.id));
+    });
+  }
+
+  function moveTip(e) {
+    const tip = $('tooltip');
+    tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + 'px';
+    tip.style.top = Math.min(window.innerHeight - 110, e.clientY + 14) + 'px';
+  }
+
+  function renderTable() {
+    const q = $('searchBox').value.trim().toLowerCase();
+    const sec = $('sectorFilter').value;
+    const rat = $('ratingFilter').value;
+
+    let rows = universe.filter(b => {
       if (statusFilter !== 'ALL' && b.defaultStatus !== statusFilter) return false;
-      if (sector !== 'ALL' && b.sector !== sector) return false;
-      if (q && !(`${b.id} ${b.issuer} ${b.sector}`.toLowerCase().includes(q))) return false;
+      if (sec !== 'ALL' && b.sector !== sec) return false;
+      if (rat !== 'ALL' && String(b.rating) !== rat) return false;
+      if (q && !`${b.id} ${b.issuer} ${b.sector}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
-    const activeId = $('bond').value.trim();
-    const list = $('bondList');
-    if (!filtered.length) {
-      list.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:11.5px;">No matching instruments.</div>';
-      return;
-    }
-    list.innerHTML = filtered.map(b => {
-      const ok = b.defaultStatus === 'VALUED';
-      return `
-        <button type="button" class="tape-row ${b.id === activeId ? 'selected' : ''}" data-id="${esc(b.id)}">
-          <div>
-            <div class="tape-id">${esc(b.id)} <span style="font-size:10px;color:var(--muted);font-weight:500;">R${b.rating} · ${esc(b.sector)}</span></div>
-            <div class="tape-sub">${esc(b.issuer)} · ${fmtPct(b.coupon, 2)} · ${fmt(b.yearsToMaturity, 1)}y</div>
-          </div>
-          <div>
-            <div class="tape-px" style="color:${ok ? 'var(--ink)' : 'var(--copper)'}">${ok ? fmt(b.defaultPoint, 2) : 'ABSTAIN'}</div>
-            <div class="tape-tag ${ok ? 'tag-ok' : 'tag-abstain'}">${ok ? Math.round((b.defaultConfidence || 0) * 100) + '% conf' : (b.defaultReasons?.[0] || 'GATED')}</div>
-          </div>
-        </button>`;
-    }).join('');
-
-    list.querySelectorAll('.tape-row').forEach(btn => {
-      btn.addEventListener('click', () => selectBond(btn.dataset.id));
+    rows.sort((a, b) => {
+      let va = sortKey === 'spread' ? (a.defaultSpread ?? a.lastSpread) : a[sortKey];
+      let vb = sortKey === 'spread' ? (b.defaultSpread ?? b.lastSpread) : b[sortKey];
+      if (va == null || Number.isNaN(va)) va = sortAsc ? Infinity : -Infinity;
+      if (vb == null || Number.isNaN(vb)) vb = sortAsc ? Infinity : -Infinity;
+      if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+      return sortAsc ? va - vb : vb - va;
     });
+
+    $('tableCount').textContent = `Showing ${rows.length} of ${universe.length} bonds`;
+    $('tableBody').innerHTML = rows.map(b => {
+      const ok = b.defaultStatus === 'VALUED';
+      const band = ok ? `[${fmt(b.defaultLower, 2)}, ${fmt(b.defaultUpper, 2)}]` : '—';
+      const spr = ok && b.defaultSpread != null ? fmtBps(b.defaultSpread, 1) : fmtBps(b.lastSpread, 1);
+      return `<tr class="${b.id === selectedId ? 'active-row' : ''}" onclick="openInspector('${esc(b.id)}')">
+        <td class="mono" style="font-weight:700;color:var(--navy);">${esc(b.id)}</td>
+        <td><span class="pill-badge pill-sector">R${b.rating}</span></td>
+        <td>${esc(b.sector)}</td>
+        <td class="mono">${fmtPct(b.coupon, 2)}</td>
+        <td class="mono">${fmt(b.yearsToMaturity, 2)}y</td>
+        <td class="mono">${b.ageDays > 99999 ? '—' : fmt(b.ageDays, 1) + 'd'}</td>
+        <td class="mono">${spr}</td>
+        <td class="mono" style="font-weight:700;">${ok ? fmt(b.defaultPoint, 4) : '—'}</td>
+        <td class="mono" style="color:var(--muted);">${band}</td>
+        <td class="mono">${ok ? (b.defaultConfidence * 100).toFixed(1) + '%' : '0.0%'}</td>
+        <td><span class="pill-badge ${ok ? 'pill-valued' : 'pill-abstain'}">${b.defaultStatus}</span></td>
+      </tr>`;
+    }).join('');
   }
 
-  window.selectBond = function(id) {
+  // Drawer & What-If Inspector
+  window.openInspector = function(id) {
+    selectedId = id;
     $('bond').value = id;
-    renderUniverse();
+    $('backdrop').classList.add('open');
+    $('drawer').classList.add('open');
+    renderTable();
     runValuation();
+  };
+
+  window.closeInspector = function() {
+    $('backdrop').classList.remove('open');
+    $('drawer').classList.remove('open');
   };
 
   window.setAlphaPreset = function(a) {
@@ -643,246 +914,177 @@
 
   async function postWhatIf(body) {
     const res = await fetch('/what-if', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     return data;
   }
 
-  function showError(msg) {
-    const el = $('errorBanner');
-    if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
-    el.textContent = 'POLICY ERROR: ' + msg;
-    el.classList.add('show');
-  }
-
   async function runValuation() {
-    showError('');
+    const errEl = $('dError');
+    errEl.classList.remove('show');
     const btn = $('submitBtn');
     btn.disabled = true;
     const id = $('bond').value.trim();
     const meta = universe.find(b => b.id === id);
-    renderContractHeader(id, meta, null);
 
     try {
       const alphas = [0.2, 0.1, 0.05];
       const ladder = [];
-      for (const a of alphas) {
-        ladder.push({ alpha: a, res: await postWhatIf(currentPolicy(a)) });
-      }
+      for (const a of alphas) ladder.push({ alpha: a, res: await postWhatIf(currentPolicy(a)) });
       const active = await postWhatIf(currentPolicy());
       const certRes = await fetch(`/certificates/${encodeURIComponent(id)}`);
       const cert = certRes.ok ? await certRes.json() : null;
 
-      lastPayload = active;
-      lastCert = cert;
-      renderContractHeader(id, meta, active);
-      renderValuation(active, meta);
-      renderNesting(ladder);
-      renderFeatures(meta);
-      renderCertificate(active, cert);
-      renderUniverse();
+      renderDrawer(id, meta, active, ladder, cert);
     } catch (err) {
-      showError(err.message);
+      errEl.textContent = err.message;
+      errEl.classList.add('show');
     } finally {
       btn.disabled = false;
     }
   }
 
-  function renderContractHeader(id, meta, res) {
-    $('hdrBondId').textContent = id;
-    const status = res?.status || meta?.defaultStatus || '—';
-    const badge = $('hdrStatus');
-    badge.textContent = status;
-    badge.className = 'stamp ' + (status === 'VALUED' ? 'valued' : 'abstain');
-    $('hdrIssuer').textContent = meta ? `Issuer ${meta.issuer} · Issued ${meta.issue}` : 'Custom bond query';
-    if (meta) {
-      $('pRating').textContent = `Tier ${meta.rating} / 10`;
-      $('pSector').textContent = meta.sector;
-      $('pCoupon').textContent = `${fmtPct(meta.coupon, 2)} (${meta.frequency}x)`;
-      $('pMaturity').textContent = `${meta.maturity} (${fmt(meta.yearsToMaturity, 2)}y)`;
-      $('pDayCount').textContent = meta.dayCount;
-      $('pSize').textContent = `${meta.secured ? 'Secured' : 'Unsec.'} · $${fmt(meta.size, 0)}M`;
-    } else {
-      ['pRating','pSector','pCoupon','pMaturity','pDayCount','pSize'].forEach(k => $(k).textContent = '—');
-    }
-  }
-
-  function renderValuation(v, meta) {
+  function renderDrawer(id, meta, v, ladder, cert) {
+    $('dBondId').textContent = id;
     const ok = v.status === 'VALUED';
-    $('pricePoint').textContent = ok ? fmt(v.point, 4) : 'ABSTAIN';
-    $('pricePoint').style.color = ok ? 'var(--ink)' : 'var(--copper)';
+    const st = $('dStatus');
+    st.textContent = v.status;
+    st.className = 'pill-badge ' + (ok ? 'pill-valued' : 'pill-abstain');
+    $('dSub').textContent = meta ? `${meta.issuer} · Rating ${meta.rating} · ${meta.sector}` : 'Custom bond query';
 
+    if (meta) {
+      $('dSpecs').innerHTML = [
+        ['Coupon / Freq', `${fmtPct(meta.coupon, 2)} (${meta.frequency}x)`],
+        ['Maturity', `${meta.maturity} (${fmt(meta.yearsToMaturity, 2)}y)`],
+        ['Day Count', meta.dayCount],
+        ['Last Spread', `${fmtBps(meta.lastSpread, 1)} bps`],
+        ['Peer Median', `${fmtBps(meta.comparableMedian, 1)} bps`],
+        ['Trades (30d / 90d)', `${meta.count30} / ${meta.count90}`]
+      ].map(([k, val]) => `<div class="spec-box"><div class="spec-k">${k}</div><div class="spec-v">${esc(val)}</div></div>`).join('');
+    } else {
+      $('dSpecs').innerHTML = '<div style="color:var(--muted);font-size:12px;">Metadata unavailable.</div>';
+    }
+
+    $('dPrice').textContent = ok ? fmt(v.point, 4) : 'ABSTAINED';
+    $('dPrice').style.color = ok ? 'var(--navy)' : 'var(--amber)';
     if (ok) {
-      const width = v.upper - v.lower;
       const pct = Math.round((1 - v.policy.alpha) * 1000) / 10;
-      $('priceBandText').textContent = `${pct}% conformal band: [${fmt(v.lower, 4)}, ${fmt(v.upper, 4)}] · Δ ${fmt(width, 4)} pts`;
-      const confPct = Math.round((v.confidence || 0) * 1000) / 10;
-      $('confValue').textContent = confPct.toFixed(1) + '%';
-      $('confValue').style.color = 'var(--forest)';
-      $('confBar').style.width = Math.min(100, Math.max(0, confPct)) + '%';
-      $('confBar').style.background = 'var(--forest)';
-
-      $('yieldVal').textContent = fmtPct(v.yield, 3);
-      $('yieldBand').textContent = `[${fmtPct(v.yieldLower, 3)}, ${fmtPct(v.yieldUpper, 3)}]`;
-      $('spreadVal').textContent = fmtBps(v.spread, 1);
-      $('spreadBand').textContent = `[${fmtBps(v.spreadLower, 1)}, ${fmtBps(v.spreadUpper, 1)}]`;
+      $('dBandText').textContent = `${pct}% conformal band: [${fmt(v.lower, 4)}, ${fmt(v.upper, 4)}] · width ${fmt(v.upper - v.lower, 4)} pts`;
+      const confPct = (v.confidence || 0) * 100;
+      $('dConf').textContent = confPct.toFixed(1) + '%';
+      $('dConfBar').style.width = Math.min(100, confPct) + '%';
+      $('dYield').textContent = fmtPct(v.yield, 3);
+      $('dYieldBand').textContent = `[${fmtPct(v.yieldLower, 3)}, ${fmtPct(v.yieldUpper, 3)}]`;
+      $('dSpread').textContent = `+${fmtBps(v.spread, 1)} bps`;
+      $('dSpreadBand').textContent = `[${fmtBps(v.spreadLower, 1)}, ${fmtBps(v.spreadUpper, 1)}] bps`;
     } else {
-      $('priceBandText').textContent = 'No price emitted under current gate thresholds';
-      $('confValue').textContent = '0.0%';
-      $('confValue').style.color = 'var(--copper)';
-      $('confBar').style.width = '0%';
-      $('yieldVal').textContent = '—';
-      $('yieldBand').textContent = 'Null on abstention';
-      $('spreadVal').textContent = '—';
-      $('spreadBand').textContent = 'Null on abstention';
+      $('dBandText').textContent = 'No price emitted under current gate thresholds';
+      $('dConf').textContent = '0.0%';
+      $('dConfBar').style.width = '0%';
+      $('dYield').textContent = '—'; $('dYieldBand').textContent = 'Null on abstention';
+      $('dSpread').textContent = '—'; $('dSpreadBand').textContent = 'Null on abstention';
     }
 
-    drawIntervalSvg(v);
-    renderGates(v, meta);
-  }
+    drawDrawerSvg(v);
+    renderDrawerGates(v, meta);
 
-  function drawIntervalSvg(v) {
-    const svg = $('intervalSvg');
-    if (v.status !== 'VALUED' || v.lower == null || v.upper == null) {
-      svg.innerHTML = `
-        <rect x="6" y="18" width="448" height="62" fill="#faebd7" stroke="#9a3412" stroke-dasharray="4 3"/>
-        <text x="230" y="53" text-anchor="middle" fill="#9a3412" font-size="12" font-family="monospace" font-weight="700">GATED TO ABSTAIN — INTERVAL SUPPRESSED</text>`;
-      return;
-    }
-    const lo = v.lower, pt = v.point, hi = v.upper;
-    const span = Math.max(0.05, hi - lo);
-    const minX = lo - span * 0.35, maxX = hi + span * 0.35;
-    const mapX = val => 32 + ((val - minX) / (maxX - minX)) * 396;
-    const xLo = mapX(lo), xPt = mapX(pt), xHi = mapX(hi);
-
-    let ticks = '';
-    for (let i = 0; i <= 16; i++) {
-      const tx = 32 + (i / 16) * 396;
-      ticks += `<line x1="${tx}" y1="48" x2="${tx}" y2="${i % 4 === 0 ? 58 : 53}" stroke="#a89f8d" stroke-width="1"/>`;
-    }
-
-    svg.innerHTML = `
-      <line x1="20" y1="48" x2="440" y2="48" stroke="#181613" stroke-width="1.2"/>
-      ${ticks}
-      <rect x="${xLo}" y="38" width="${Math.max(4, xHi - xLo)}" height="20" fill="rgba(20,83,45,0.16)" stroke="#14532d" stroke-width="1.8"/>
-      <line x1="${xLo}" y1="30" x2="${xLo}" y2="68" stroke="#1e40af" stroke-width="2"/>
-      <line x1="${xHi}" y1="30" x2="${xHi}" y2="68" stroke="#1e40af" stroke-width="2"/>
-      <line x1="${xPt}" y1="24" x2="${xPt}" y2="70" stroke="#181613" stroke-width="2"/>
-      <circle cx="${xPt}" cy="48" r="4.5" fill="#14532d" stroke="#fcfaf4" stroke-width="1.5"/>
-      <text x="${xPt}" y="17" text-anchor="middle" fill="#181613" font-size="12" font-family="monospace" font-weight="700">${fmt(pt, 4)}</text>
-      <text x="${xLo}" y="86" text-anchor="middle" fill="#1e40af" font-size="11" font-family="monospace" font-weight="700">${fmt(lo, 3)}</text>
-      <text x="${xHi}" y="86" text-anchor="middle" fill="#1e40af" font-size="11" font-family="monospace" font-weight="700">${fmt(hi, 3)}</text>`;
-  }
-
-  function renderGates(v, meta) {
-    const reasons = new Set(v.reasons || []);
-    const gates = [
-      { key: 'DRIFT_RECALIBRATION_REQUIRED', label: 'CUSUM Drift', detail: reasons.has('DRIFT_RECALIBRATION_REQUIRED') ? 'Shift latched' : 'Stable' },
-      { key: 'STALE_QUOTE', label: 'Quote Age', detail: meta ? `${fmt(meta.ageDays, 1)}d ≤ ${v.policy.maxAge}d` : 'Checked' },
-      { key: 'FEW_COMPARABLES', label: 'Peer Support', detail: meta ? `${meta.comparables} ≥ ${v.policy.minimumPeers}` : 'Checked' },
-      { key: 'OUT_OF_DISTRIBUTION', label: 'Mahalanobis OOD', detail: `Limit ${v.policy.maxOod}` },
-      { key: 'SMALL_CALIBRATION_BUCKET', label: 'Calib Bucket', detail: `Min ${v.policy.minimumCalibration}` }
-    ];
-
-    $('gatesGrid').innerHTML = gates.map(g => {
-      const hit = reasons.has(g.key);
-      return `
-        <div class="gate-cell ${hit ? 'triggered' : ''}">
-          <div class="gate-top">
-            <span class="gate-lbl">${g.label}</span>
-            <span class="gate-st ${hit ? 'bad' : 'ok'}">${hit ? '✕ FAIL' : '✓ PASS'}</span>
-          </div>
-          <div class="gate-det">${esc(g.detail)}</div>
-        </div>`;
-    }).join('');
-
-    const rb = $('reasonBox');
-    if (reasons.size) {
-      rb.style.display = 'block';
-      rb.textContent = 'ABSTAIN REASONS: ' + [...reasons].join(' · ');
-    } else {
-      rb.style.display = 'none';
-    }
-  }
-
-  function renderNesting(ladder) {
-    const valid = ladder.filter(x => x.res.status === 'VALUED');
-    const svg = $('nestingSvg');
-    if (!valid.length) {
-      svg.innerHTML = `<rect x="4" y="14" width="472" height="72" fill="#faebd7" stroke="#9a3412" stroke-dasharray="4 3"/>
-        <text x="240" y="54" text-anchor="middle" fill="#9a3412" font-size="11.5" font-family="monospace" font-weight="700">ALL LEVELS ABSTAINED UNDER ACTIVE POLICY</text>`;
-    } else {
-      const minP = Math.min(...valid.map(x => x.res.lower));
-      const maxP = Math.max(...valid.map(x => x.res.upper));
-      const pad = Math.max(0.05, (maxP - minP) * 0.25);
-      const mapX = val => 74 + ((val - (minP - pad)) / ((maxP + pad) - (minP - pad))) * 388;
-      const colors = ['#1e40af', '#14532d', '#181613'];
-      svg.innerHTML = ladder.map((item, idx) => {
-        const y = 20 + idx * 30;
-        const pct = Math.round((1 - item.alpha) * 100);
-        if (item.res.status !== 'VALUED') {
-          return `<text x="6" y="${y + 4}" fill="#787166" font-size="11" font-family="monospace" font-weight="700">${pct}%</text>
-            <text x="74" y="${y + 4}" fill="#9a3412" font-size="11" font-family="monospace">ABSTAIN (${esc(item.res.reasons[0] || '')})</text>`;
-        }
-        const x1 = mapX(item.res.lower), x2 = mapX(item.res.upper), xp = mapX(item.res.point);
-        return `
-          <text x="6" y="${y + 4}" fill="#181613" font-size="11" font-family="monospace" font-weight="700">${pct}%</text>
-          <line x1="70" y1="${y}" x2="466" y2="${y}" stroke="#d5cdbd" stroke-width="1"/>
-          <rect x="${x1}" y="${y - 6}" width="${Math.max(4, x2 - x1)}" height="12" fill="${colors[idx]}22" stroke="${colors[idx]}" stroke-width="1.6"/>
-          <circle cx="${xp}" cy="${y}" r="3.2" fill="${colors[idx]}"/>`;
-      }).join('');
-    }
-
-    $('nestingRows').innerHTML = ladder.map(item => {
+    $('dNestRows').innerHTML = ladder.map(item => {
       const r = item.res;
-      const pct = Math.round((1 - item.alpha) * 100) + '%';
+      const lvl = Math.round((1 - item.alpha) * 100) + '%';
       const band = r.status === 'VALUED' ? `[${fmt(r.lower, 3)}, ${fmt(r.upper, 3)}]` : '—';
-      const width = r.status === 'VALUED' ? fmt(r.upper - r.lower, 4) : '—';
+      const w = r.status === 'VALUED' ? fmt(r.upper - r.lower, 4) : '—';
       return `<tr>
-        <td><strong>${pct}</strong></td>
+        <td><strong>${lvl}</strong></td>
         <td class="mono">${item.alpha.toFixed(2)}</td>
         <td class="mono">${band}</td>
-        <td class="mono">${width}</td>
-        <td><span class="stamp ${r.status === 'VALUED' ? 'valued' : 'abstain'}" style="font-size:9.5px;padding:1px 5px;">${r.status}</span></td>
+        <td class="mono">${w}</td>
+        <td><span class="pill-badge ${r.status === 'VALUED' ? 'pill-valued' : 'pill-abstain'}">${r.status}</span></td>
       </tr>`;
     }).join('');
-  }
 
-  function renderFeatures(meta) {
-    if (!meta) {
-      $('featuresGrid').innerHTML = '<div style="padding:12px 0;color:var(--muted);font-size:12px;">Select an instrument from the blotter to view snapshot features.</div>';
-      return;
-    }
-    const items = [
-      ['Last Trade Spread', fmtBps(meta.lastSpread, 1)],
-      ['Comparable Peer Median', fmtBps(meta.comparableMedian, 1)],
-      ['Issuer Median Spread', fmtBps(meta.issuerMedian, 1)],
-      ['Latest Quote Spread', fmtBps(meta.quoteSpread, 1)],
-      ['Last Trade Age', meta.ageDays > 99999 ? 'No trade' : `${fmt(meta.ageDays, 1)} days`],
-      ['Eligible Comparables', `${meta.comparables}`],
-      ['30-Day Trade Count', `${meta.count30}`],
-      ['90-Day Trade Count', `${meta.count90}`],
-      ['90-Day Traded Volume', `$${fmt(meta.volume90, 0)}M`]
-    ];
-    $('featuresGrid').innerHTML = items.map(([k, v]) =>
-      `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${esc(v)}</span></div>`
-    ).join('');
-  }
-
-  function renderCertificate(v, cert) {
     $('certSha').textContent = cert?.sha256 || v.certificate || '—';
     $('snapSha').textContent = cert?.snapshot || v.snapshot || '—';
     $('rawJson').textContent = JSON.stringify({ valuation: v, certificate: cert }, null, 2);
   }
 
+  function drawDrawerSvg(v) {
+    const svg = $('dIntervalSvg');
+    if (v.status !== 'VALUED' || v.lower == null) {
+      svg.innerHTML = `<rect x="6" y="16" width="548" height="54" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-dasharray="4 3"/>
+        <text x="280" y="47" text-anchor="middle" fill="#d97706" font-size="12.5" font-weight="700">Interval suppressed — gated to ABSTAIN</text>`;
+      return;
+    }
+    const lo = v.lower, pt = v.point, hi = v.upper;
+    const span = Math.max(0.05, hi - lo);
+    const minX = lo - span * 0.35, maxX = hi + span * 0.35;
+    const mapX = val => 40 + ((val - minX) / (maxX - minX)) * 480;
+    const x1 = mapX(lo), xp = mapX(pt), x2 = mapX(hi);
+
+    svg.innerHTML = `
+      <line x1="28" y1="44" x2="532" y2="44" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+      <rect x="${x1}" y="33" width="${Math.max(6, x2 - x1)}" height="22" rx="11" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <line x1="${x1}" y1="26" x2="${x1}" y2="62" stroke="#0891b2" stroke-width="2.2"/>
+      <line x1="${x2}" y1="26" x2="${x2}" y2="62" stroke="#0891b2" stroke-width="2.2"/>
+      <circle cx="${xp}" cy="44" r="6" fill="#ff5a3c" stroke="#ffffff" stroke-width="2"/>
+      <text x="${xp}" y="19" text-anchor="middle" fill="#13162d" font-size="12" font-weight="700" font-family="monospace">${fmt(pt, 4)}</text>
+      <text x="${x1}" y="79" text-anchor="middle" fill="#0891b2" font-size="11" font-weight="700" font-family="monospace">${fmt(lo, 3)}</text>
+      <text x="${x2}" y="79" text-anchor="middle" fill="#0891b2" font-size="11" font-weight="700" font-family="monospace">${fmt(hi, 3)}</text>`;
+  }
+
+  function renderDrawerGates(v, meta) {
+    const reasons = new Set(v.reasons || []);
+    const gates = [
+      { key: 'DRIFT_RECALIBRATION_REQUIRED', label: 'CUSUM Drift', det: reasons.has('DRIFT_RECALIBRATION_REQUIRED') ? 'Shift detected' : 'Stable' },
+      { key: 'STALE_QUOTE', label: 'Quote Age', det: meta ? `${meta.ageDays > 99999 ? 'None' : fmt(meta.ageDays, 1) + 'd'} ≤ ${v.policy.maxAge}d` : 'Checked' },
+      { key: 'FEW_COMPARABLES', label: 'Peer Support', det: meta ? `${meta.comparables} ≥ ${v.policy.minimumPeers}` : 'Checked' },
+      { key: 'OUT_OF_DISTRIBUTION', label: 'Mahalanobis OOD', det: `Limit ${v.policy.maxOod}` },
+      { key: 'SMALL_CALIBRATION_BUCKET', label: 'Calib Bucket', det: `Min ${v.policy.minimumCalibration}` }
+    ];
+    const gp = $('dGatePill');
+    gp.textContent = reasons.size === 0 ? 'All Pass' : `${reasons.size} Triggered`;
+    gp.className = 'pill-badge ' + (reasons.size === 0 ? 'pill-valued' : 'pill-fail');
+
+    $('dGates').innerHTML = gates.map(g => {
+      const hit = reasons.has(g.key);
+      return `<div class="gate-box ${hit ? 'hit' : 'ok'}">
+        <div style="font-size:11px;font-weight:700;color:${hit ? 'var(--rose)' : 'var(--emerald)'}">${hit ? '✕ ' : '✓ '}${g.label}</div>
+        <div class="mono" style="font-size:11px;color:var(--ink-2);margin-top:3px;">${esc(g.det)}</div>
+      </div>`;
+    }).join('');
+
+    const rt = $('dReasonText');
+    if (reasons.size) {
+      rt.style.display = 'block';
+      rt.textContent = 'Abstention reasons: ' + [...reasons].join(', ');
+    } else {
+      rt.style.display = 'none';
+    }
+  }
+
+  // Event listeners
+  $('searchBox').addEventListener('input', renderTable);
+  $('sectorFilter').addEventListener('change', renderTable);
+  $('ratingFilter').addEventListener('change', renderTable);
+  document.querySelectorAll('[data-status]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      statusFilter = btn.dataset.status;
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    });
+  });
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = true; }
+      renderTable();
+    });
+  });
   $('policyForm').addEventListener('submit', e => { e.preventDefault(); runValuation(); });
   $('alphaSlider').addEventListener('input', e => {
-    $('alpha').value = e.target.value;
-    updateAlphaLabel();
+    $('alpha').value = e.target.value; updateAlphaLabel();
     if ($('autoRun').checked) scheduleRun();
   });
   $('alpha').addEventListener('input', () => {
@@ -897,24 +1099,14 @@
   $('resetBtn').addEventListener('click', () => {
     $('alpha').value = 0.1; $('alphaSlider').value = 0.1;
     $('nmin').value = 20; $('minPeers').value = 3; $('age').value = 180; $('ood').value = 8;
-    updateAlphaLabel();
-    runValuation();
-  });
-  $('searchBox').addEventListener('input', renderUniverse);
-  $('sectorFilter').addEventListener('change', renderUniverse);
-  document.querySelectorAll('[data-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      statusFilter = btn.dataset.filter;
-      document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === btn));
-      renderUniverse();
-    });
+    updateAlphaLabel(); runValuation();
   });
   $('copyCertBtn').addEventListener('click', async () => {
     const sha = $('certSha').textContent;
     if (sha && sha !== '—') {
       await navigator.clipboard.writeText(sha);
       $('copyCertBtn').textContent = 'Copied!';
-      setTimeout(() => $('copyCertBtn').textContent = 'Copy Certificate SHA', 1200);
+      setTimeout(() => $('copyCertBtn').textContent = 'Copy SHA-256', 1200);
     }
   });
   $('copyJsonBtn').addEventListener('click', async () => {
@@ -922,6 +1114,7 @@
     $('copyJsonBtn').textContent = 'Copied!';
     setTimeout(() => $('copyJsonBtn').textContent = 'Copy JSON', 1200);
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInspector(); });
 
   function scheduleRun() {
     clearTimeout(debounceTimer);

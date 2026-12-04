@@ -88,6 +88,8 @@ public class Application {
       item.put("defaultPoint", v.point());
       item.put("defaultLower", v.lower());
       item.put("defaultUpper", v.upper());
+      item.put("defaultYield", v.yield());
+      item.put("defaultSpread", v.spread());
       item.put("defaultConfidence", v.confidence());
       item.put("defaultReasons", v.reasons());
       list.add(item);
