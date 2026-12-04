@@ -23,9 +23,9 @@
     --cyan-soft: #ecfeff;
     --emerald: #059669;
     --emerald-soft: #ecfdf5;
-    --amber: #d97706;
+    --amber: #b45309;
     --amber-soft: #fffbeb;
-    --rose: #e11d48;
+    --rose: #be123c;
     --rose-soft: #fff1f2;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
@@ -40,55 +40,70 @@
     font-family: var(--sans); font-size: 13.5px; line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
 
-  /* Top Navigation */
+  /* Responsive Top Navigation (grows with wrapped items, never overlaps) */
   .navbar {
     position: sticky; top: 0; z-index: 30;
-    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 0 28px; height: 62px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 24px; min-height: 62px; height: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
   }
-  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .yubi-logo { display: flex; align-items: center; gap: 10px; }
   .logo-title { font-weight: 800; font-size: 16px; color: var(--navy); letter-spacing: -0.02em; }
   .logo-sub { font-size: 12px; color: var(--muted); border-left: 1px solid var(--border); padding-left: 12px; }
-  @media (max-width: 780px) { .logo-sub { display: none; } }
+  @media (max-width: 780px) { .logo-sub { display: none; } .navbar { padding: 10px 14px; } }
 
-  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .demo-pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
     border-radius: 999px; background: var(--indigo-soft); border: 1px solid #c7d2fe;
     font-size: 11.5px; font-weight: 700; color: var(--indigo);
   }
   .meta-pill {
-    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
     border-radius: 999px; background: var(--subtle); border: 1px solid var(--border);
     font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums;
   }
   .meta-pill strong { color: var(--navy); font-weight: 600; }
   .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
   .pulse.err { background: var(--rose); }
+  .pulse.warn { background: var(--amber); }
 
   .btn-navy {
-    display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px;
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
     border-radius: 8px; border: 0; background: var(--navy); color: #ffffff;
     font-weight: 600; font-size: 12.5px; cursor: pointer; transition: 0.15s;
     box-shadow: 0 1px 2px rgba(19, 22, 45, 0.18);
   }
-  .btn-navy:hover { background: #1e2246; transform: translateY(-1px); }
+  .btn-navy:hover:not(:disabled) { background: #1e2246; transform: translateY(-1px); }
+  .btn-navy:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn-soft {
     display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
-    border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface);
     color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: pointer; transition: 0.14s;
   }
-  .btn-soft:hover { border-color: var(--border-strong); color: var(--navy); background: var(--subtle); }
+  .btn-soft:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); background: var(--subtle); }
+  .btn-soft:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--indigo); outline-offset: 2px;
+  }
 
-  /* Main Container */
   .container { max-width: 1420px; margin: 0 auto; padding: 24px 28px 56px; }
   @media (max-width: 720px) { .container { padding: 16px 14px 40px; } }
 
-  /* Page Hero Strip */
+  .init-error {
+    display: none; margin-bottom: 18px; padding: 12px 16px; border-radius: 10px;
+    background: var(--rose-soft); border: 1px solid #fda4af; color: var(--rose);
+    font-weight: 600; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .init-error.show { display: flex; }
+
   .page-head {
     display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     margin-bottom: 20px;
@@ -141,24 +156,23 @@
   .seg-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
   .card-body { padding: 14px 20px 18px; position: relative; }
 
-  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-2); margin-bottom: 8px; }
+  .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-bottom: 8px; }
   .leg-item { display: inline-flex; align-items: center; gap: 6px; }
   .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
   .chart-svg { width: 100%; height: 270px; display: block; }
-  .dot-pt { cursor: pointer; transition: r 0.12s, opacity 0.12s; }
-  .dot-pt:hover { opacity: 1 !important; }
+  .dot-pt { cursor: pointer; }
+  .dot-pt:hover, .dot-pt:focus { stroke-width: 2.8 !important; opacity: 1 !important; }
 
   .tooltip {
     position: fixed; z-index: 60; pointer-events: none; display: none;
     background: var(--navy); color: #ffffff; border-radius: 8px; padding: 9px 12px;
-    font-size: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); min-width: 190px;
+    font-size: 12px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); min-width: 205px;
   }
   .tooltip.show { display: block; }
 
-  /* Breakdown Bars */
   .bar-stack { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
-  .bar-row-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .bar-row-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
   .bar-track { height: 9px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
   .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
 
@@ -182,17 +196,30 @@
   table.univ-tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   table.univ-tbl th {
     position: sticky; top: 0; z-index: 5; background: var(--subtle);
-    padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
-    border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none;
+    padding: 0; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap;
   }
-  table.univ-tbl th:hover { color: var(--navy); }
+  .sort-btn {
+    width: 100%; padding: 10px 14px; border: 0; background: transparent;
+    text-align: left; font-family: inherit; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .sort-btn:hover { color: var(--navy); }
+  .th-static {
+    padding: 10px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--ink-2);
+  }
   table.univ-tbl td {
     padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; white-space: nowrap;
   }
-  table.univ-tbl tbody tr { cursor: pointer; transition: background 0.1s; }
-  table.univ-tbl tbody tr:hover { background: #f8fafc; }
+  table.univ-tbl tbody tr.bond-row { cursor: pointer; transition: background 0.1s; }
+  table.univ-tbl tbody tr.bond-row:hover { background: #f8fafc; }
   table.univ-tbl tbody tr.active-row { background: var(--indigo-soft); }
+  .bond-link {
+    background: transparent; border: 0; padding: 0; font-family: var(--mono); font-size: 13px;
+    font-weight: 700; color: var(--indigo); cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .bond-link:hover { color: var(--navy); }
   .mono { font-family: var(--mono); }
 
   .pill-badge {
@@ -203,6 +230,17 @@
   .pill-abstain { background: var(--amber-soft); color: var(--amber); }
   .pill-fail { background: var(--rose-soft); color: var(--rose); }
   .pill-sector { background: var(--subtle); color: var(--ink-2); }
+  .prov-tag {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase; font-family: var(--sans);
+  }
+  .prov-model { background: var(--indigo-soft); color: var(--indigo); }
+  .prov-print { background: var(--cyan-soft); color: var(--cyan); }
+  .prov-imputed { background: var(--amber-soft); color: var(--amber); }
+
+  .empty-state {
+    padding: 36px 20px; text-align: center; color: var(--ink-2);
+  }
 
   /* Slide-Over Inspector Drawer */
   .backdrop {
@@ -217,6 +255,7 @@
     transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex; flex-direction: column;
   }
+  .drawer[hidden] { display: none; }
   .drawer.open { transform: translateX(0); }
 
   .drawer-head {
@@ -225,15 +264,16 @@
   }
   .drawer-body { flex: 1; overflow-y: auto; padding: 20px 24px 36px; display: flex; flex-direction: column; gap: 16px; }
   .close-btn {
-    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--surface); color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer;
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer;
   }
-  .close-btn:hover { background: var(--subtle); color: var(--navy); }
+  .close-btn:hover { background: var(--subtle); }
 
   .d-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px 18px; box-shadow: var(--shadow-sm);
+    padding: 16px 18px; box-shadow: var(--shadow-sm); transition: opacity 0.15s;
   }
+  .d-card.stale-card { opacity: 0.65; border-color: #fcd34d; }
   .d-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; }
 
   .spec-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -245,12 +285,13 @@
   .policy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 560px) { .policy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .fld { display: flex; flex-direction: column; gap: 4px; }
-  .fld label { font-size: 11px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; }
+  .fld label { font-size: 11.5px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; }
   .fld input[type="text"], .fld input[type="number"] {
     width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--border-strong);
     background: var(--surface); color: var(--navy); font-family: var(--mono); font-size: 12.5px; font-weight: 600; outline: none;
   }
   .fld input:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-soft); }
+  .fld input[aria-invalid="true"] { border-color: var(--rose); background: var(--rose-soft); }
   .fld input[type="range"] { width: 100%; accent-color: var(--indigo); cursor: pointer; }
 
   .price-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
@@ -258,8 +299,8 @@
   .meter { height: 7px; width: 130px; border-radius: 999px; background: var(--subtle); overflow: hidden; margin-top: 6px; }
   .meter-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--cyan)); border-radius: 999px; transition: width 0.2s; }
 
-  .gates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-  .gate-box { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--canvas); }
+  .gates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+  .gate-box { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--canvas); }
   .gate-box.hit { border-color: #fda4af; background: var(--rose-soft); }
   .gate-box.ok { border-color: #a7f3d0; background: #f0fdf4; }
 
@@ -276,6 +317,13 @@
     border: 1px solid #fda4af; color: var(--rose); font-size: 12.5px; font-weight: 600;
   }
   .err-box.show { display: block; }
+  .stale-banner {
+    display: none; padding: 9px 13px; border-radius: 8px; background: var(--amber-soft);
+    border: 1px solid #fcd34d; color: var(--amber); font-size: 12px; font-weight: 600;
+  }
+  .stale-banner.show { display: block; }
+  .clip-msg { font-size: 12px; color: var(--rose); font-weight: 600; margin-top: 6px; display: none; }
+  .clip-msg.show { display: block; }
   pre.raw-pre {
     margin: 8px 0 0; padding: 12px; border-radius: 8px; background: var(--navy); color: #e2e8f0;
     font-family: var(--mono); font-size: 11.5px; overflow-x: auto; max-height: 260px;
@@ -284,7 +332,9 @@
 </head>
 <body>
 
-<nav class="navbar">
+<div id="liveStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<nav id="mainNav" class="navbar">
   <div class="nav-left">
     <div class="yubi-logo">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -302,23 +352,28 @@
 
   <div class="nav-right">
     <span class="demo-pill" title="Controlled synthetic historical evaluation dataset; not live market quotes">Synthetic Historical Demo</span>
-    <span class="meta-pill"><span id="healthDot" class="pulse"></span>Engine <strong id="healthStatus">Connecting</strong></span>
+    <span class="meta-pill"><span id="healthDot" class="pulse warn"></span>Engine <strong id="healthStatus">Connecting</strong><span id="healthTime" style="font-size:11px;color:var(--muted);"></span></span>
     <span class="meta-pill">As-Of <strong id="asOfTime">—</strong></span>
     <span class="meta-pill">Model <strong id="modelHash" class="mono" title="">—</strong></span>
-    <button class="btn-navy" type="button" onclick="openInspector('B00002')">Inspect Bond / What-If</button>
+    <button id="navInspectBtn" class="btn-navy" type="button">Inspect Bond / What-If</button>
   </div>
 </nav>
 
-<div class="container">
+<main id="mainContent" class="container">
+  <div id="initError" class="init-error" role="alert">
+    <span id="initErrorText">Could not connect to valuation service.</span>
+    <button id="retryInitBtn" class="btn-soft" type="button">Retry Connection</button>
+  </div>
+
   <div class="page-head">
     <div>
       <div class="page-eyebrow">Point-in-Time Portfolio Intelligence</div>
       <h1 class="page-title">Fixed-Income Valuation Overview</h1>
-      <p class="page-desc">Click any bond in the spread term structure or table below to run live what-if policy checks and inspect certificates.</p>
+      <p class="page-desc">Click or press Enter on any bond in the spread term structure or table below to run live what-if policy checks and inspect certificates.</p>
     </div>
     <div class="quick-actions">
-      <button class="btn-soft" type="button" onclick="openInspector('B00002')">Sample Valued (B00002)</button>
-      <button class="btn-soft" type="button" onclick="openInspector('B00000')">Sample Abstain (B00000)</button>
+      <button id="quickValuedBtn" class="btn-soft" type="button">Sample Valued (B00002)</button>
+      <button id="quickAbstainBtn" class="btn-soft" type="button">Sample Abstain (B00000)</button>
     </div>
   </div>
 
@@ -356,11 +411,11 @@
       <div class="card-head">
         <div>
           <h2 class="card-title">Credit Spread Term Structure</h2>
-          <div class="card-sub">Years to maturity vs. credit spread (bps) · click any point to inspect</div>
+          <div class="card-sub">Years to maturity vs. spread (Model for VALUED; Print or Peer-Imputed for ABSTAIN)</div>
         </div>
         <div class="seg-group" role="group" aria-label="Color scatter by">
-          <button class="seg-btn active" type="button" data-color="sector" onclick="setScatterColor('sector', this)">By Sector</button>
-          <button class="seg-btn" type="button" data-color="status" onclick="setScatterColor('status', this)">By Status</button>
+          <button id="colorSectorBtn" class="seg-btn active" type="button" data-color="sector">By Sector</button>
+          <button id="colorStatusBtn" class="seg-btn" type="button" data-color="status">By Status</button>
         </div>
       </div>
       <div class="card-body">
@@ -376,8 +431,8 @@
           <div class="card-sub">Staleness impact &amp; why sparse bonds abstain</div>
         </div>
         <div class="seg-group" role="group" aria-label="Right chart mode">
-          <button class="seg-btn active" type="button" onclick="setRightTab('width', this)">Width vs. Age</button>
-          <button class="seg-btn" type="button" onclick="setRightTab('gates', this)">Abstention Drivers</button>
+          <button id="tabWidthBtn" class="seg-btn active" type="button" data-rtab="width">Width vs. Age</button>
+          <button id="tabGatesBtn" class="seg-btn" type="button" data-rtab="gates">Abstention Drivers</button>
         </div>
       </div>
       <div class="card-body">
@@ -394,7 +449,7 @@
     <div class="table-controls">
       <div class="controls-left">
         <input id="searchBox" class="search-input" type="search" placeholder="Search bond ID, issuer, or sector…" aria-label="Search bonds">
-        <div class="seg-group">
+        <div class="seg-group" role="group" aria-label="Filter by valuation status">
           <button class="seg-btn active" type="button" data-status="ALL">All</button>
           <button class="seg-btn" type="button" data-status="VALUED">Valued</button>
           <button class="seg-btn" type="button" data-status="ABSTAIN">Abstain</button>
@@ -406,47 +461,48 @@
           <option value="ALL">All Ratings</option>
         </select>
       </div>
-      <div id="tableCount" style="font-size:12px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;">—</div>
+      <div id="tableCount" style="font-size:12px;color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums;">—</div>
     </div>
     <div class="table-wrap">
       <table class="univ-tbl">
         <thead>
           <tr>
-            <th data-sort="id">Bond</th>
-            <th data-sort="rating">Rating</th>
-            <th data-sort="sector">Sector</th>
-            <th data-sort="coupon">Coupon</th>
-            <th data-sort="yearsToMaturity">Maturity</th>
-            <th data-sort="ageDays">Quote Age</th>
-            <th data-sort="spread">Spread (bps)</th>
-            <th data-sort="defaultPoint">Clean Price</th>
-            <th>90% Band</th>
-            <th data-sort="defaultConfidence">Confidence</th>
-            <th data-sort="defaultStatus">Status</th>
+            <th data-sort="id" aria-sort="ascending"><button class="sort-btn" type="button">Bond <span class="sort-ind">↑</span></button></th>
+            <th data-sort="rating" aria-sort="none"><button class="sort-btn" type="button">Rating <span class="sort-ind"></span></button></th>
+            <th data-sort="sector" aria-sort="none"><button class="sort-btn" type="button">Sector <span class="sort-ind"></span></button></th>
+            <th data-sort="coupon" aria-sort="none"><button class="sort-btn" type="button">Coupon <span class="sort-ind"></span></button></th>
+            <th data-sort="yearsToMaturity" aria-sort="none"><button class="sort-btn" type="button">Maturity <span class="sort-ind"></span></button></th>
+            <th data-sort="ageDays" aria-sort="none"><button class="sort-btn" type="button">Quote Age <span class="sort-ind"></span></button></th>
+            <th data-sort="spread" aria-sort="none"><button class="sort-btn" type="button">Spread (bps) &amp; Source <span class="sort-ind"></span></button></th>
+            <th data-sort="defaultPoint" aria-sort="none"><button class="sort-btn" type="button">Clean Price <span class="sort-ind"></span></button></th>
+            <th class="th-static">90% Band</th>
+            <th data-sort="defaultConfidence" aria-sort="none"><button class="sort-btn" type="button">Confidence <span class="sort-ind"></span></button></th>
+            <th data-sort="defaultStatus" aria-sort="none"><button class="sort-btn" type="button">Status <span class="sort-ind"></span></button></th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
   </section>
-</div>
+</main>
 
-<div id="tooltip" class="tooltip"></div>
+<div id="tooltip" class="tooltip" role="tooltip"></div>
 
 <!-- Slide-Over Bond Inspector & What-If Drawer -->
-<div id="backdrop" class="backdrop" onclick="closeInspector()"></div>
-<aside id="drawer" class="drawer" aria-label="Bond Valuation Inspector">
+<div id="backdrop" class="backdrop"></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="dBondId" hidden inert>
   <div class="drawer-head">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span id="dBondId" class="mono" style="font-size:20px;font-weight:800;color:var(--navy);">B00002</span>
       <span id="dStatus" class="pill-badge pill-valued">VALUED</span>
       <span id="dSub" style="font-size:12px;color:var(--muted);">—</span>
     </div>
-    <button class="close-btn" type="button" aria-label="Close inspector" onclick="closeInspector()">×</button>
+    <button id="drawerCloseBtn" class="close-btn" type="button" aria-label="Close inspector">×</button>
   </div>
 
   <div class="drawer-body">
     <div id="dError" class="err-box" role="alert"></div>
+    <div id="dStaleBanner" class="stale-banner"></div>
 
     <!-- Contract Specs -->
     <div class="d-card">
@@ -455,7 +511,7 @@
     </div>
 
     <!-- Price Hero + Interval SVG -->
-    <div class="d-card">
+    <div id="dPriceCard" class="d-card">
       <div class="price-hero">
         <div>
           <div class="d-title" style="margin-bottom:4px;">Clean Price Estimate (per 100 face)</div>
@@ -493,15 +549,15 @@
           <h3 class="d-title" style="margin:0;">What-If Policy Controls</h3>
           <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Nominal coverage (1 − α): <strong id="covDisplay" style="color:var(--indigo);">90.0%</strong></div>
         </div>
-        <div class="seg-group">
-          <button class="seg-btn" type="button" data-alpha="0.2" onclick="setAlphaPreset(0.2)">80% cov</button>
-          <button class="seg-btn active" type="button" data-alpha="0.1" onclick="setAlphaPreset(0.1)">90% cov</button>
-          <button class="seg-btn" type="button" data-alpha="0.05" onclick="setAlphaPreset(0.05)">95% cov</button>
-          <button class="seg-btn" type="button" data-alpha="0.01" onclick="setAlphaPreset(0.01)">99% cov</button>
+        <div class="seg-group" role="group" aria-label="Confidence level presets">
+          <button class="seg-btn" type="button" data-alpha="0.2">80% cov</button>
+          <button class="seg-btn active" type="button" data-alpha="0.1">90% cov</button>
+          <button class="seg-btn" type="button" data-alpha="0.05">95% cov</button>
+          <button class="seg-btn" type="button" data-alpha="0.01">99% cov</button>
         </div>
       </div>
 
-      <form id="policyForm">
+      <form id="policyForm" novalidate>
         <div class="policy-grid">
           <div class="fld">
             <label for="bond">Bond ID</label>
@@ -510,7 +566,7 @@
           <div class="fld">
             <label for="alpha">Miscoverage α <span id="covLabel" style="color:var(--coral);font-weight:700;">10.0%</span></label>
             <input id="alpha" type="number" min="0.001" max="0.999" step="any" value="0.1" required>
-            <input id="alphaSlider" type="range" min="0.01" max="0.50" step="0.01" value="0.1" aria-label="Miscoverage alpha slider">
+            <input id="alphaSlider" type="range" min="0.001" max="0.999" step="0.001" value="0.1" aria-label="Miscoverage alpha slider">
           </div>
           <div class="fld">
             <label for="nmin">Min Calib (nMin)</label>
@@ -539,18 +595,18 @@
       </form>
     </div>
 
-    <!-- 5 Safety Gates -->
-    <div class="d-card">
+    <!-- 6 Safety Gates -->
+    <div id="dGatesCard" class="d-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 class="d-title" style="margin:0;">Safety &amp; Evidence Gates</h3>
         <span id="dGatePill" class="pill-badge pill-valued">All Pass</span>
       </div>
       <div id="dGates" class="gates-grid"></div>
-      <div id="dReasonText" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:600;"></div>
+      <div id="dReasonText" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:600;"></div>
     </div>
 
     <!-- Multi-Alpha Nesting -->
-    <div class="d-card">
+    <div id="dNestCard" class="d-card">
       <h3 class="d-title">Conformal Nesting Ladder (80% ⊂ 90% ⊂ 95%)</h3>
       <table class="mini-tbl">
         <thead><tr><th>Level</th><th>α</th><th>Clean Price Interval</th><th>Width</th><th>Status</th></tr></thead>
@@ -559,18 +615,19 @@
     </div>
 
     <!-- SHA-256 Certificate -->
-    <div class="d-card">
+    <div id="dCertCard" class="d-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <h3 class="d-title" style="margin:0;">SHA-256 Integrity Certificate</h3>
         <div style="display:flex;gap:6px;">
-          <button id="copyCertBtn" class="btn-soft" type="button">Copy SHA-256</button>
-          <button id="copyJsonBtn" class="btn-soft" type="button">Copy JSON</button>
+          <button id="copyCertBtn" class="btn-soft" type="button" disabled>Copy SHA-256</button>
+          <button id="copyJsonBtn" class="btn-soft" type="button" disabled>Copy JSON</button>
         </div>
       </div>
       <div style="display:grid;gap:8px;">
         <div class="hash-pill"><div style="font-family:var(--sans);font-size:10px;color:var(--muted);margin-bottom:2px;">VALUATION CERTIFICATE</div><span id="certSha">—</span></div>
         <div class="hash-pill"><div style="font-family:var(--sans);font-size:10px;color:var(--muted);margin-bottom:2px;">SNAPSHOT DIGEST</div><span id="snapSha">—</span></div>
       </div>
+      <div id="clipMsg" class="clip-msg" role="alert"></div>
       <details style="margin-top:10px;">
         <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--indigo);">View Raw JSON Payload</summary>
         <pre id="rawJson" class="raw-pre">Ready.</pre>
@@ -582,20 +639,38 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const PALETTE = ['#4f46e5', '#0891b2', '#ff5a3c', '#7c3aed', '#0d9488', '#db2777', '#2563eb', '#ca8a04'];
+  const FIXED_SECTOR_COLORS = { FINANCE: '#4f46e5', INFRA: '#0891b2', INDUSTRIAL: '#ff5a3c' };
+
   let universe = [];
+  let sectors = [];
+  let sectorColors = {};
   let scatterColor = 'sector';
-  let rightTab = 'width';
   let statusFilter = 'ALL';
   let sortKey = 'id';
   let sortAsc = true;
   let selectedId = null;
   let debounceTimer = null;
 
-  const SECTOR_COLORS = { FINANCE: '#4f46e5', INFRA: '#0891b2', INDUSTRIAL: '#ff5a3c' };
+  // Request sequencing, cancellation, stale tracking & focus restoration
+  let currentRunSeq = 0;
+  let activeAbort = null;
+  let lastOpener = null;
+  let hasValidResult = false;
+  let activeRawJsonText = '';
+
   const fmt = (v, d = 4) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : Number(v).toFixed(d);
   const fmtPct = (v, d = 2) => (v === null || v === undefined) ? '—' : (Number(v) * 100).toFixed(d) + '%';
   const fmtBps = (v, d = 1) => (v === null || v === undefined) ? '—' : (Number(v) * 10000).toFixed(d);
+  const fmtSignedBps = (v, d = 1) => {
+    if (v === null || v === undefined || Number.isNaN(v)) return '—';
+    const bps = Number(v) * 10000;
+    if (bps > 0) return '+' + bps.toFixed(d);
+    if (bps < 0) return bps.toFixed(d);
+    return (0).toFixed(d);
+  };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const announce = msg => { $('liveStatus').textContent = msg; };
   const median = arr => {
     if (!arr.length) return null;
     const s = [...arr].sort((a, b) => a - b);
@@ -603,18 +678,56 @@
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   };
 
+  function spreadInfo(b) {
+    const ok = b.defaultStatus === 'VALUED';
+    const hasObs = b.hasObservedTrade !== undefined ? b.hasObservedTrade : (b.ageDays < 99999);
+    const val = (ok && b.defaultSpread != null) ? b.defaultSpread : b.lastSpread;
+    const src = b.spreadSource || (ok ? 'MODEL' : (hasObs ? 'OBSERVED' : 'IMPUTED_PEER'));
+    return { val, src, hasObs };
+  }
+
+  async function refreshHealth() {
+    try {
+      const res = await fetch('/health');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const health = await res.json();
+      if (!health || typeof health.status !== 'string') throw new Error('Invalid health payload');
+      $('healthDot').className = 'pulse' + (health.status === 'UP' ? '' : ' err');
+      $('healthStatus').textContent = health.status;
+      $('healthTime').textContent = ' · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      $('modelHash').textContent = (health.modelVersion || '—').slice(0, 10) + (health.modelVersion ? '…' : '');
+      $('modelHash').title = health.modelVersion || '';
+      return true;
+    } catch (err) {
+      $('healthDot').className = 'pulse err';
+      $('healthStatus').textContent = 'Offline';
+      $('healthTime').textContent = '';
+      return false;
+    }
+  }
+
   async function init() {
+    $('initError').classList.remove('show');
     try {
       const [hRes, bRes] = await Promise.all([fetch('/health'), fetch('/bonds')]);
+      if (!hRes.ok) throw new Error(`/health returned HTTP ${hRes.status}`);
+      if (!bRes.ok) throw new Error(`/bonds returned HTTP ${bRes.status}`);
       const health = await hRes.json();
-      universe = await bRes.json();
-      $('healthStatus').textContent = health.status || 'UP';
-      $('modelHash').textContent = (health.modelVersion || '').slice(0, 10) + '…';
+      const bondsData = await bRes.json();
+      if (!health || typeof health.status !== 'string' || !Array.isArray(bondsData)) {
+        throw new Error('Unexpected API response shape');
+      }
+      universe = bondsData;
+      $('healthDot').className = 'pulse' + (health.status === 'UP' ? '' : ' err');
+      $('healthStatus').textContent = health.status;
+      $('healthTime').textContent = ' · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      $('modelHash').textContent = (health.modelVersion || '—').slice(0, 10) + (health.modelVersion ? '…' : '');
       $('modelHash').title = health.modelVersion || '';
       if (universe.length && universe[0].valuationTime) {
         $('asOfTime').textContent = universe[0].valuationTime.replace('T00:00:00Z', ' UTC');
       }
 
+      computeSectors();
       populateFilters();
       renderKpis();
       renderTermChart();
@@ -622,17 +735,38 @@
       renderGatesBreakdown();
       renderTable();
     } catch (err) {
-      $('healthDot').classList.add('err');
+      $('healthDot').className = 'pulse err';
       $('healthStatus').textContent = 'Offline';
+      $('initErrorText').textContent = `Initialization failed (${err.message}). Verify the service is running and retry.`;
+      $('initError').classList.add('show');
     }
   }
 
+  function computeSectors() {
+    sectors = [...new Set(universe.map(b => b.sector))].sort();
+    sectorColors = {};
+    let idx = 0;
+    const used = new Set(Object.values(FIXED_SECTOR_COLORS));
+    sectors.forEach(s => {
+      if (FIXED_SECTOR_COLORS[s]) {
+        sectorColors[s] = FIXED_SECTOR_COLORS[s];
+      } else {
+        while (idx < PALETTE.length && used.has(PALETTE[idx])) idx++;
+        const c = PALETTE[idx % PALETTE.length];
+        used.add(c);
+        sectorColors[s] = c;
+        idx++;
+      }
+    });
+  }
+
   function populateFilters() {
-    const sectors = [...new Set(universe.map(b => b.sector))].sort();
     const sSel = $('sectorFilter');
+    sSel.innerHTML = '<option value="ALL">All Sectors</option>';
     sectors.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sSel.appendChild(o); });
     const ratings = [...new Set(universe.map(b => b.rating))].sort((a, b) => a - b);
     const rSel = $('ratingFilter');
+    rSel.innerHTML = '<option value="ALL">All Ratings</option>';
     ratings.forEach(r => { const o = document.createElement('option'); o.value = String(r); o.textContent = `Rating ${r}`; rSel.appendChild(o); });
   }
 
@@ -650,8 +784,8 @@
 
     const spreads = valued.map(b => b.defaultSpread ?? b.lastSpread).filter(Number.isFinite);
     const medS = median(spreads);
-    $('kpiSpread').textContent = medS != null ? `+${fmtBps(medS, 1)} bps` : '—';
-    $('kpiSpreadSub').textContent = spreads.length ? `Range ${fmtBps(Math.min(...spreads), 0)} – ${fmtBps(Math.max(...spreads), 0)} bps` : '—';
+    $('kpiSpread').textContent = medS != null ? `${fmtSignedBps(medS, 1)} bps` : '—';
+    $('kpiSpreadSub').textContent = spreads.length ? `Range ${fmtSignedBps(Math.min(...spreads), 0)} to ${fmtSignedBps(Math.max(...spreads), 0)} bps` : '—';
 
     const confs = valued.map(b => b.defaultConfidence).filter(Number.isFinite);
     const avgC = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : 0;
@@ -659,38 +793,36 @@
     $('kpiConfSub').textContent = `Support/width heuristic across ${valued.length} valued bonds`;
   }
 
-  window.setScatterColor = function(mode, btn) {
+  function setScatterColor(mode, btn) {
     scatterColor = mode;
     btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderTermChart();
-  };
+  }
 
-  window.setRightTab = function(tab, btn) {
-    rightTab = tab;
+  function setRightTab(tab, btn) {
     btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     $('rightChartWrap').style.display = tab === 'width' ? 'block' : 'none';
     $('gatesBreakdown').style.display = tab === 'gates' ? 'block' : 'none';
-  };
+  }
 
   function renderTermChart() {
     const leg = $('scatterLegend');
     if (scatterColor === 'sector') {
-      leg.innerHTML = Object.entries(SECTOR_COLORS).map(([k, c]) =>
-        `<span class="leg-item"><span class="leg-dot" style="background:${c}"></span>${k}</span>`
-      ).join('') + `<span class="leg-item" style="margin-left:auto;color:var(--muted);">Hollow ring = ABSTAIN</span>`;
+      leg.innerHTML = sectors.map(s =>
+        `<span class="leg-item"><span class="leg-dot" style="background:${sectorColors[s]}"></span>${esc(s)}</span>`
+      ).join('') + `<span class="leg-item" style="margin-left:auto;color:var(--muted);">Solid = VALUED (Model) · Hollow = ABSTAIN (Print/Imputed)</span>`;
     } else {
       leg.innerHTML = `
-        <span class="leg-item"><span class="leg-dot" style="background:#059669"></span>VALUED</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span>ABSTAIN</span>`;
+        <span class="leg-item"><span class="leg-dot" style="background:#059669"></span>VALUED (Model Spread)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#b45309"></span>ABSTAIN (Print / Peer-Imputed)</span>`;
     }
 
-    const pts = universe.map(b => ({
-      b,
-      x: b.yearsToMaturity,
-      y: ((b.defaultStatus === 'VALUED' && b.defaultSpread != null) ? b.defaultSpread : b.lastSpread) * 10000
-    })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
+    const pts = universe.map(b => {
+      const sp = spreadInfo(b);
+      return { b, x: b.yearsToMaturity, y: sp.val != null ? sp.val * 10000 : NaN };
+    }).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
 
     const svg = $('termChart');
     if (!pts.length) { svg.innerHTML = ''; return; }
@@ -715,10 +847,12 @@
 
     const dots = pts.map(({ b, x, y }) => {
       const ok = b.defaultStatus === 'VALUED';
-      const color = scatterColor === 'sector' ? (SECTOR_COLORS[b.sector] || '#4f46e5') : (ok ? '#059669' : '#d97706');
+      const color = scatterColor === 'sector' ? (sectorColors[b.sector] || '#4f46e5') : (ok ? '#059669' : '#b45309');
       const cx = mapX(x), cy = mapY(y);
       const fill = (scatterColor === 'sector' && !ok) ? '#ffffff' : color;
-      return `<circle class="dot-pt" data-id="${esc(b.id)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ok ? 5.2 : 4.6}"
+      const label = `Inspect bond ${b.id}, ${b.sector}, rating ${b.rating}, ${b.defaultStatus}, spread ${y.toFixed(1)} bps`;
+      return `<circle class="dot-pt" tabindex="0" role="button" aria-label="${esc(label)}" data-bond-id="${esc(b.id)}"
+        cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${ok ? 5.2 : 4.6}"
         fill="${fill}" fill-opacity="${ok ? 0.82 : 0.95}" stroke="${color}" stroke-width="1.8"/>`;
     }).join('');
 
@@ -738,7 +872,7 @@
 
     const svg = $('widthChart');
     if (!pts.length) {
-      svg.innerHTML = `<text x="240" y="135" text-anchor="middle" fill="#64748b" font-size="12">No valued intervals available.</text>`;
+      svg.innerHTML = `<text x="240" y="135" text-anchor="middle" fill="#475569" font-size="12">No valued intervals available.</text>`;
       return;
     }
     const maxX = Math.max(30, Math.ceil(Math.max(...pts.map(p => p.x)) / 20) * 20);
@@ -759,8 +893,10 @@
     }
 
     const dots = pts.map(({ b, x, y }) => {
-      const c = SECTOR_COLORS[b.sector] || '#4f46e5';
-      return `<circle class="dot-pt" data-id="${esc(b.id)}" cx="${mapX(x).toFixed(1)}" cy="${mapY(y).toFixed(1)}" r="4.8"
+      const c = sectorColors[b.sector] || '#4f46e5';
+      const label = `Inspect bond ${b.id}, quote age ${x.toFixed(1)} days, 90% width ${y.toFixed(3)} pts`;
+      return `<circle class="dot-pt" tabindex="0" role="button" aria-label="${esc(label)}" data-bond-id="${esc(b.id)}"
+        cx="${mapX(x).toFixed(1)}" cy="${mapY(y).toFixed(1)}" r="4.8"
         fill="${c}" fill-opacity="0.78" stroke="#ffffff" stroke-width="1"/>`;
     }).join('');
 
@@ -781,13 +917,13 @@
     const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
     const maxR = entries.length ? entries[0][1] : 1;
 
-    const sectorRows = ['FINANCE', 'INFRA', 'INDUSTRIAL'].map(sec => {
+    const sectorRows = sectors.map(sec => {
       const list = universe.filter(b => b.sector === sec);
       const val = list.filter(b => b.defaultStatus === 'VALUED').length;
       const pct = list.length ? (val / list.length) * 100 : 0;
       return `<div>
-        <div class="bar-row-top"><span>${sec}</span><span class="mono">${val}/${list.length} valued (${pct.toFixed(0)}%)</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${SECTOR_COLORS[sec]}"></div></div>
+        <div class="bar-row-top"><span>${esc(sec)}</span><span class="mono">${val}/${list.length} valued (${pct.toFixed(0)}%)</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${sectorColors[sec]}"></div></div>
       </div>`;
     }).join('');
 
@@ -800,20 +936,19 @@
     $('gatesBreakdown').innerHTML = `
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Abstention Triggers (${abstained.length} bonds)</div>
       <div class="bar-stack">${reasonRows}</div>
-      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;">Coverage by Sector</div>
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;">Coverage by Sector (${sectors.length} sectors)</div>
       <div class="bar-stack">${sectorRows}</div>`;
   }
 
   function wireDotEvents(svg) {
     const tip = $('tooltip');
     svg.querySelectorAll('.dot-pt').forEach(el => {
-      el.addEventListener('mouseenter', e => {
-        const b = universe.find(x => x.id === el.dataset.id);
+      const showTip = (clientX, clientY) => {
+        const b = universe.find(x => x.id === el.dataset.bondId);
         if (!b) return;
         const ok = b.defaultStatus === 'VALUED';
-        const hasObs = b.hasObservedTrade !== undefined ? b.hasObservedTrade : (b.ageDays < 99999);
-        const spr = ok && b.defaultSpread != null ? fmtBps(b.defaultSpread, 1) : fmtBps(b.lastSpread, 1);
-        const sprTag = (ok && b.defaultSpread != null) ? 'Model' : (hasObs ? 'Last Print' : 'Imputed (Peer)');
+        const sp = spreadInfo(b);
+        const sprTag = sp.src === 'MODEL' ? 'Model' : (sp.src === 'OBSERVED' ? 'Last Print' : 'Imputed (Peer)');
         tip.innerHTML = `
           <div style="display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:3px;">
             <span class="mono">${esc(b.id)}</span>
@@ -822,22 +957,29 @@
           <div style="color:#cbd5e1;font-size:11px;">R${b.rating} · ${esc(b.sector)} · ${fmt(b.yearsToMaturity, 1)}y</div>
           <div style="margin-top:5px;font-size:11.5px;" class="mono">
             Price: ${ok ? fmt(b.defaultPoint, 3) : 'ABSTAIN'}<br>
-            Spread (${sprTag}): ${spr} bps<br>
-            Age: ${hasObs ? fmt(b.ageDays, 1) + 'd' : 'No observed trade'}
+            Spread (${sprTag}): ${fmtSignedBps(sp.val, 1)} bps<br>
+            Age: ${sp.hasObs ? fmt(b.ageDays, 1) + 'd' : 'No observed trade'}
           </div>`;
         tip.classList.add('show');
-        moveTip(e);
-      });
-      el.addEventListener('mousemove', moveTip);
+        tip.style.left = Math.min(window.innerWidth - 230, clientX + 14) + 'px';
+        tip.style.top = Math.min(window.innerHeight - 120, clientY + 14) + 'px';
+      };
+      el.addEventListener('mouseenter', e => showTip(e.clientX, e.clientY));
+      el.addEventListener('mousemove', e => showTip(e.clientX, e.clientY));
       el.addEventListener('mouseleave', () => tip.classList.remove('show'));
-      el.addEventListener('click', () => openInspector(el.dataset.id));
+      el.addEventListener('focus', () => {
+        const rect = el.getBoundingClientRect();
+        showTip(rect.left + rect.width / 2, rect.top);
+      });
+      el.addEventListener('blur', () => tip.classList.remove('show'));
+      el.addEventListener('click', () => openInspector(el.dataset.bondId, el));
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openInspector(el.dataset.bondId, el);
+        }
+      });
     });
-  }
-
-  function moveTip(e) {
-    const tip = $('tooltip');
-    tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + 'px';
-    tip.style.top = Math.min(window.innerHeight - 110, e.clientY + 14) + 'px';
   }
 
   function renderTable() {
@@ -854,27 +996,57 @@
     });
 
     rows.sort((a, b) => {
-      let va = sortKey === 'spread' ? (a.defaultSpread ?? a.lastSpread) : a[sortKey];
-      let vb = sortKey === 'spread' ? (b.defaultSpread ?? b.lastSpread) : b[sortKey];
+      let va = sortKey === 'spread' ? spreadInfo(a).val : a[sortKey];
+      let vb = sortKey === 'spread' ? spreadInfo(b).val : b[sortKey];
       if (va == null || Number.isNaN(va)) va = sortAsc ? Infinity : -Infinity;
       if (vb == null || Number.isNaN(vb)) vb = sortAsc ? Infinity : -Infinity;
       if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
       return sortAsc ? va - vb : vb - va;
     });
 
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      const active = th.dataset.sort === sortKey;
+      th.setAttribute('aria-sort', active ? (sortAsc ? 'ascending' : 'descending') : 'none');
+      const ind = th.querySelector('.sort-ind');
+      if (ind) ind.textContent = active ? (sortAsc ? '↑' : '↓') : '';
+    });
+
     $('tableCount').textContent = `Showing ${rows.length} of ${universe.length} bonds`;
+    announce(`Showing ${rows.length} of ${universe.length} bonds`);
+
+    if (!rows.length) {
+      const filtersDesc = [
+        q ? `search "${q}"` : null,
+        statusFilter !== 'ALL' ? `status ${statusFilter}` : null,
+        sec !== 'ALL' ? `sector ${sec}` : null,
+        rat !== 'ALL' ? `rating ${rat}` : null
+      ].filter(Boolean).join(', ');
+      $('tableBody').innerHTML = `
+        <tr><td colspan="11">
+          <div class="empty-state">
+            <div style="font-weight:700;font-size:14px;color:var(--navy);">No matching bonds</div>
+            <div style="font-size:12.5px;color:var(--muted);margin:4px 0 12px;">Active filters: ${esc(filtersDesc || 'none')}</div>
+            <button id="clearFiltersBtn" class="btn-soft" type="button">Clear all filters</button>
+          </div>
+        </td></tr>`;
+      $('clearFiltersBtn').addEventListener('click', clearAllFilters);
+      return;
+    }
+
     $('tableBody').innerHTML = rows.map(b => {
       const ok = b.defaultStatus === 'VALUED';
       const band = ok ? `[${fmt(b.defaultLower, 2)}, ${fmt(b.defaultUpper, 2)}]` : '—';
-      const spr = ok && b.defaultSpread != null ? fmtBps(b.defaultSpread, 1) : fmtBps(b.lastSpread, 1);
-      return `<tr class="${b.id === selectedId ? 'active-row' : ''}" onclick="openInspector('${esc(b.id)}')">
-        <td class="mono" style="font-weight:700;color:var(--navy);">${esc(b.id)}</td>
+      const sp = spreadInfo(b);
+      const provCls = sp.src === 'MODEL' ? 'prov-model' : (sp.src === 'OBSERVED' ? 'prov-print' : 'prov-imputed');
+      const provLbl = sp.src === 'MODEL' ? 'Model' : (sp.src === 'OBSERVED' ? 'Print' : 'Imputed');
+      return `<tr class="bond-row ${b.id === selectedId ? 'active-row' : ''}" data-bond-id="${esc(b.id)}">
+        <td><button type="button" class="bond-link" data-bond-id="${esc(b.id)}" aria-label="Inspect bond ${esc(b.id)}">${esc(b.id)}</button></td>
         <td><span class="pill-badge pill-sector">R${b.rating}</span></td>
         <td>${esc(b.sector)}</td>
         <td class="mono">${fmtPct(b.coupon, 2)}</td>
         <td class="mono">${fmt(b.yearsToMaturity, 2)}y</td>
-        <td class="mono">${b.ageDays > 99999 ? '—' : fmt(b.ageDays, 1) + 'd'}</td>
-        <td class="mono">${spr}</td>
+        <td class="mono">${sp.hasObs ? fmt(b.ageDays, 1) + 'd' : 'No trade'}</td>
+        <td class="mono">${fmtSignedBps(sp.val, 1)}<span class="prov-tag ${provCls}">${provLbl}</span></td>
         <td class="mono" style="font-weight:700;">${ok ? fmt(b.defaultPoint, 4) : '—'}</td>
         <td class="mono" style="color:var(--muted);">${band}</td>
         <td class="mono">${ok ? (b.defaultConfidence * 100).toFixed(1) + '%' : '0.0%'}</td>
@@ -883,51 +1055,172 @@
     }).join('');
   }
 
-  // Drawer & What-If Inspector
-  window.openInspector = function(id) {
+  function clearAllFilters() {
+    $('searchBox').value = '';
+    statusFilter = 'ALL';
+    document.querySelectorAll('[data-status]').forEach(b => b.classList.toggle('active', b.dataset.status === 'ALL'));
+    $('sectorFilter').value = 'ALL';
+    $('ratingFilter').value = 'ALL';
+    renderTable();
+  }
+
+  // Accessible Modal Drawer
+  function openInspector(id, openerEl) {
+    lastOpener = openerEl || document.activeElement;
     selectedId = id;
     $('bond').value = id;
+    clearInvalidMarks();
+
+    const drawer = $('drawer');
+    drawer.hidden = false;
+    drawer.inert = false;
+    $('mainNav').inert = true;
+    $('mainContent').inert = true;
     $('backdrop').classList.add('open');
-    $('drawer').classList.add('open');
+    // Force layout before slide transition
+    drawer.offsetHeight;
+    drawer.classList.add('open');
+
     renderTable();
+    $('drawerCloseBtn').focus();
     runValuation();
-  };
+  }
 
-  window.closeInspector = function() {
+  function closeInspector() {
+    if (activeAbort) { activeAbort.abort(); activeAbort = null; }
+    const drawer = $('drawer');
+    drawer.classList.remove('open');
     $('backdrop').classList.remove('open');
-    $('drawer').classList.remove('open');
-  };
+    drawer.inert = true;
+    drawer.hidden = true;
+    $('mainNav').inert = false;
+    $('mainContent').inert = false;
 
-  window.setAlphaPreset = function(a) {
+    if (lastOpener && typeof lastOpener.focus === 'function' && document.contains(lastOpener)) {
+      lastOpener.focus();
+    } else {
+      $('navInspectBtn').focus();
+    }
+    lastOpener = null;
+  }
+
+  function setAlphaPreset(a) {
     $('alpha').value = a;
-    $('alphaSlider').value = Math.min(0.5, Math.max(0.01, a));
+    $('alphaSlider').value = Math.min(0.999, Math.max(0.001, a));
     updateAlphaLabel();
     runValuation();
-  };
+  }
 
   function updateAlphaLabel() {
-    const a = parseFloat($('alpha').value);
-    $('covLabel').textContent = Number.isFinite(a) ? (a * 100).toFixed(1) + '%' : '—';
-    $('covDisplay').textContent = Number.isFinite(a) ? ((1 - a) * 100).toFixed(1) + '%' : '—';
+    const raw = $('alpha').value.trim();
+    const a = Number(raw);
+    const valid = raw !== '' && Number.isFinite(a) && a > 0 && a < 1;
+    $('covLabel').textContent = valid ? (a * 100).toFixed(1) + '%' : 'Invalid';
+    $('covDisplay').textContent = valid ? ((1 - a) * 100).toFixed(1) + '%' : '—';
     document.querySelectorAll('[data-alpha]').forEach(btn => {
-      btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.alpha) - a) < 1e-6);
+      const match = valid && Math.abs(parseFloat(btn.dataset.alpha) - a) < 1e-6;
+      btn.classList.toggle('active', match);
     });
   }
 
-  function currentPolicy(alphaOverride) {
-    return {
-      id: $('bond').value.trim(),
-      alpha: alphaOverride ?? parseFloat($('alpha').value),
-      nMin: parseInt($('nmin').value, 10),
-      minimumPeers: parseInt($('minPeers').value, 10),
-      maxAge: parseFloat($('age').value),
-      maxOod: parseFloat($('ood').value)
-    };
+  function clearInvalidMarks() {
+    ['bond', 'alpha', 'nmin', 'minPeers', 'age', 'ood'].forEach(id => $(id).removeAttribute('aria-invalid'));
   }
 
-  async function postWhatIf(body) {
+  function validatePolicyForm() {
+    clearInvalidMarks();
+    const id = $('bond').value.trim();
+    if (!id) { $('bond').setAttribute('aria-invalid', 'true'); return { error: 'Bond ID is required.' }; }
+
+    const aRaw = $('alpha').value.trim();
+    const alpha = Number(aRaw);
+    if (aRaw === '' || !Number.isFinite(alpha) || !(alpha > 0 && alpha < 1)) {
+      $('alpha').setAttribute('aria-invalid', 'true');
+      return { error: 'Miscoverage α must be strictly between 0.001 and 0.999.' };
+    }
+
+    const nRaw = $('nmin').value.trim();
+    const nMin = Number(nRaw);
+    if (!/^\d+$/.test(nRaw) || !Number.isSafeInteger(nMin) || nMin < 1) {
+      $('nmin').setAttribute('aria-invalid', 'true');
+      return { error: 'Min Calibration (nMin) must be a whole integer ≥ 1.' };
+    }
+
+    const pRaw = $('minPeers').value.trim();
+    const minimumPeers = Number(pRaw);
+    if (!/^\d+$/.test(pRaw) || !Number.isSafeInteger(minimumPeers) || minimumPeers < 0) {
+      $('minPeers').setAttribute('aria-invalid', 'true');
+      return { error: 'Min Peers must be a whole integer ≥ 0.' };
+    }
+
+    const ageRaw = $('age').value.trim();
+    const maxAge = Number(ageRaw);
+    if (ageRaw === '' || !Number.isFinite(maxAge) || maxAge < 0) {
+      $('age').setAttribute('aria-invalid', 'true');
+      return { error: 'Max Quote Age must be a finite number ≥ 0.' };
+    }
+
+    const oodRaw = $('ood').value.trim();
+    const maxOod = Number(oodRaw);
+    if (oodRaw === '' || !Number.isFinite(maxOod) || maxOod <= 0) {
+      $('ood').setAttribute('aria-invalid', 'true');
+      return { error: 'Max OOD Score must be a finite number > 0.' };
+    }
+
+    return { query: Object.freeze({ id, alpha, nMin, minimumPeers, maxAge, maxOod }) };
+  }
+
+  function setStaleState(stale, message) {
+    const cards = [$('dPriceCard'), $('dGatesCard'), $('dNestCard'), $('dCertCard')];
+    cards.forEach(c => c.classList.toggle('stale-card', stale));
+    const banner = $('dStaleBanner');
+    if (stale && message) {
+      banner.textContent = message;
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+      banner.textContent = '';
+    }
+    if (stale) {
+      $('copyCertBtn').disabled = true;
+      $('copyJsonBtn').disabled = true;
+    }
+  }
+
+  function clearDrawerOutputs(id) {
+    hasValidResult = false;
+    activeRawJsonText = '';
+    $('dBondId').textContent = id || '—';
+    const st = $('dStatus');
+    st.textContent = 'UNAVAILABLE';
+    st.className = 'pill-badge pill-fail';
+    $('dSub').textContent = 'No valid valuation available';
+    $('dPrice').textContent = '—';
+    $('dPrice').style.color = 'var(--muted)';
+    $('dBandText').textContent = 'Cleared after error or invalid policy';
+    $('dConf').textContent = '—';
+    $('dConfBar').style.width = '0%';
+    $('dYield').textContent = '—';
+    $('dYieldBand').textContent = '—';
+    $('dSpread').textContent = '—';
+    $('dSpreadBand').textContent = '—';
+    $('dIntervalSvg').innerHTML = '';
+    $('dGatePill').textContent = 'Unavailable';
+    $('dGatePill').className = 'pill-badge pill-sector';
+    $('dGates').innerHTML = '';
+    $('dReasonText').style.display = 'none';
+    $('dNestRows').innerHTML = '';
+    $('certSha').textContent = '—';
+    $('snapSha').textContent = '—';
+    $('rawJson').textContent = 'Unavailable.';
+    $('copyCertBtn').disabled = true;
+    $('copyJsonBtn').disabled = true;
+  }
+
+  async function postWhatIf(body, signal) {
     const res = await fetch('/what-if', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -936,31 +1229,73 @@
 
   async function runValuation() {
     const errEl = $('dError');
+    const check = validatePolicyForm();
+    if (check.error) {
+      if (activeAbort) { activeAbort.abort(); activeAbort = null; }
+      currentRunSeq++;
+      errEl.textContent = check.error;
+      errEl.classList.add('show');
+      if (hasValidResult) setStaleState(true, 'Previous result shown below is stale due to invalid policy input; copy disabled.');
+      return;
+    }
+
+    const query = check.query;
+    const seq = ++currentRunSeq;
+    if (activeAbort) activeAbort.abort();
+    activeAbort = new AbortController();
+    const { signal } = activeAbort;
+
     errEl.classList.remove('show');
+    $('clipMsg').classList.remove('show');
     const btn = $('submitBtn');
     btn.disabled = true;
-    const id = $('bond').value.trim();
-    const meta = universe.find(b => b.id === id);
+    setStaleState(true, `Computing valuation for ${query.id} (α=${query.alpha})…`);
+    announce(`Computing valuation for ${query.id}`);
+
+    const meta = universe.find(b => b.id === query.id);
 
     try {
       const alphas = [0.2, 0.1, 0.05];
       const ladder = [];
-      for (const a of alphas) ladder.push({ alpha: a, res: await postWhatIf(currentPolicy(a)) });
-      const active = await postWhatIf(currentPolicy());
-      const certRes = await fetch(`/certificates/${encodeURIComponent(id)}`);
-      const cert = certRes.ok ? await certRes.json() : null;
+      for (const a of alphas) {
+        if (seq !== currentRunSeq) return;
+        const r = await postWhatIf({ ...query, alpha: a }, signal);
+        ladder.push({ alpha: a, res: r });
+      }
+      if (seq !== currentRunSeq) return;
 
-      renderDrawer(id, meta, active, ladder, cert);
+      const active = await postWhatIf({ ...query }, signal);
+      if (seq !== currentRunSeq) return;
+
+      // Fetch exact certificate bound by SHA-256 so concurrent requests cannot overwrite it
+      const certRes = await fetch(`/certificates/hash/${encodeURIComponent(active.certificate)}`, { signal });
+      if (seq !== currentRunSeq) return;
+      if (!certRes.ok) throw new Error(`Certificate lookup failed (HTTP ${certRes.status})`);
+      const cert = await certRes.json();
+      if (seq !== currentRunSeq) return;
+
+      if (!cert || cert.sha256 !== active.certificate || cert.contract?.id !== active.id ||
+          Math.abs(cert.policy.alpha - active.policy.alpha) > 1e-12) {
+        throw new Error('Certificate integrity binding mismatch between valuation and certificate payload.');
+      }
+
+      setStaleState(false);
+      renderDrawer(query, meta, active, ladder, cert);
+      hasValidResult = true;
+      announce(`Valuation complete for ${active.id}: ${active.status}${active.status === 'VALUED' ? ' at ' + fmt(active.point, 4) : ''}`);
     } catch (err) {
+      if (err.name === 'AbortError' || seq !== currentRunSeq) return;
+      clearDrawerOutputs(query.id);
+      setStaleState(false);
       errEl.textContent = err.message;
       errEl.classList.add('show');
     } finally {
-      btn.disabled = false;
+      if (seq === currentRunSeq) btn.disabled = false;
     }
   }
 
-  function renderDrawer(id, meta, v, ladder, cert) {
-    $('dBondId').textContent = id;
+  function renderDrawer(query, meta, v, ladder, cert) {
+    $('dBondId').textContent = query.id;
     const ok = v.status === 'VALUED';
     const st = $('dStatus');
     st.textContent = v.status;
@@ -973,8 +1308,8 @@
         ['Coupon / Freq', `${fmtPct(meta.coupon, 2)} (${meta.frequency}x)`],
         ['Maturity', `${meta.maturity} (${fmt(meta.yearsToMaturity, 2)}y)`],
         ['Day Count', meta.dayCount],
-        [hasObs ? 'Observed Trade Spread' : 'Imputed Spread (Peer)', `${fmtBps(meta.lastSpread, 1)} bps`],
-        ['Peer Median Spread', `${fmtBps(meta.comparableMedian, 1)} bps`],
+        [hasObs ? 'Observed Trade Spread' : 'Imputed Spread (Peer)', `${fmtSignedBps(meta.lastSpread, 1)} bps`],
+        ['Peer Median Spread', `${fmtSignedBps(meta.comparableMedian, 1)} bps`],
         ['Observed Trades (30d/90d)', hasObs ? `${meta.count30} / ${meta.count90}` : '0 / 0 (No print)']
       ].map(([k, val]) => `<div class="spec-box"><div class="spec-k">${k}</div><div class="spec-v">${esc(val)}</div></div>`).join('');
     } else {
@@ -991,8 +1326,8 @@
       $('dConfBar').style.width = Math.min(100, confPct) + '%';
       $('dYield').textContent = fmtPct(v.yield, 3);
       $('dYieldBand').textContent = `[${fmtPct(v.yieldLower, 3)}, ${fmtPct(v.yieldUpper, 3)}]`;
-      $('dSpread').textContent = `+${fmtBps(v.spread, 1)} bps`;
-      $('dSpreadBand').textContent = `[${fmtBps(v.spreadLower, 1)}, ${fmtBps(v.spreadUpper, 1)}] bps`;
+      $('dSpread').textContent = `${fmtSignedBps(v.spread, 1)} bps`;
+      $('dSpreadBand').textContent = `[${fmtSignedBps(v.spreadLower, 1)}, ${fmtSignedBps(v.spreadUpper, 1)}] bps`;
     } else {
       $('dBandText').textContent = 'No price emitted under current gate thresholds';
       $('dConf').textContent = '0.0%';
@@ -1018,16 +1353,19 @@
       </tr>`;
     }).join('');
 
-    $('certSha').textContent = cert?.sha256 || v.certificate || '—';
-    $('snapSha').textContent = cert?.snapshot || v.snapshot || '—';
-    $('rawJson').textContent = JSON.stringify({ valuation: v, certificate: cert }, null, 2);
+    $('certSha').textContent = cert.sha256;
+    $('snapSha').textContent = cert.snapshot;
+    activeRawJsonText = JSON.stringify({ valuation: v, certificate: cert }, null, 2);
+    $('rawJson').textContent = activeRawJsonText;
+    $('copyCertBtn').disabled = false;
+    $('copyJsonBtn').disabled = false;
   }
 
   function drawDrawerSvg(v) {
     const svg = $('dIntervalSvg');
     if (v.status !== 'VALUED' || v.lower == null) {
       svg.innerHTML = `<rect x="6" y="16" width="548" height="54" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-dasharray="4 3"/>
-        <text x="280" y="47" text-anchor="middle" fill="#d97706" font-size="12.5" font-weight="700">Interval suppressed — gated to ABSTAIN</text>`;
+        <text x="280" y="47" text-anchor="middle" fill="#b45309" font-size="12.5" font-weight="700">Interval suppressed — gated to ABSTAIN</text>`;
       return;
     }
     const lo = v.lower, pt = v.point, hi = v.upper;
@@ -1037,14 +1375,14 @@
     const x1 = mapX(lo), xp = mapX(pt), x2 = mapX(hi);
 
     svg.innerHTML = `
-      <line x1="28" y1="44" x2="532" y2="44" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+      <line x1="28" y1="44" x2="532" y2="44" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
       <rect x="${x1}" y="33" width="${Math.max(6, x2 - x1)}" height="22" rx="11" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
       <line x1="${x1}" y1="26" x2="${x1}" y2="62" stroke="#0891b2" stroke-width="2.2"/>
       <line x1="${x2}" y1="26" x2="${x2}" y2="62" stroke="#0891b2" stroke-width="2.2"/>
       <circle cx="${xp}" cy="44" r="6" fill="#ff5a3c" stroke="#ffffff" stroke-width="2"/>
       <text x="${xp}" y="19" text-anchor="middle" fill="#13162d" font-size="12" font-weight="700" font-family="monospace">${fmt(pt, 4)}</text>
-      <text x="${x1}" y="79" text-anchor="middle" fill="#0891b2" font-size="11" font-weight="700" font-family="monospace">${fmt(lo, 3)}</text>
-      <text x="${x2}" y="79" text-anchor="middle" fill="#0891b2" font-size="11" font-weight="700" font-family="monospace">${fmt(hi, 3)}</text>`;
+      <text x="${x1}" y="79" text-anchor="middle" fill="#0891b2" font-size="11.5" font-weight="700" font-family="monospace">${fmt(lo, 3)}</text>
+      <text x="${x2}" y="79" text-anchor="middle" fill="#0891b2" font-size="11.5" font-weight="700" font-family="monospace">${fmt(hi, 3)}</text>`;
   }
 
   function renderDrawerGates(v, meta) {
@@ -1052,13 +1390,29 @@
     const hasObs = meta ? (meta.hasObservedTrade !== undefined ? meta.hasObservedTrade : (meta.ageDays < 99999)) : false;
     const calCount = meta && meta.calibrationCount != null ? meta.calibrationCount : null;
     const oodVal = meta && meta.oodScore != null ? meta.oodScore : null;
+
+    const ageFailed = reasons.has('STALE_QUOTE');
+    const ageDet = meta
+      ? (hasObs ? `${fmt(meta.ageDays, 1)}d ${meta.ageDays <= v.policy.maxAge ? '≤' : '>'} ${v.policy.maxAge}d`
+                : `No observed trade${ageFailed ? ' (> ' + v.policy.maxAge + 'd)' : ''}`)
+      : (ageFailed ? `> ${v.policy.maxAge}d` : 'Checked');
+
     const gates = [
       { key: 'DRIFT_RECALIBRATION_REQUIRED', label: 'CUSUM Drift', det: reasons.has('DRIFT_RECALIBRATION_REQUIRED') ? 'Shift detected' : 'Stable' },
-      { key: 'STALE_QUOTE', label: 'Quote Age', det: meta ? (hasObs ? `${fmt(meta.ageDays, 1)}d ≤ ${v.policy.maxAge}d` : `No observed trade (max ${v.policy.maxAge}d)`) : 'Checked' },
+      { key: 'STALE_QUOTE', label: 'Quote Age', det: ageDet },
       { key: 'FEW_COMPARABLES', label: 'Peer Support', det: meta ? `${meta.comparables} ${meta.comparables >= v.policy.minimumPeers ? '≥' : '<'} ${v.policy.minimumPeers}` : 'Checked' },
       { key: 'OUT_OF_DISTRIBUTION', label: 'Mahalanobis OOD', det: oodVal != null ? `${fmt(oodVal, 2)} ${oodVal <= v.policy.maxOod ? '≤' : '>'} ${v.policy.maxOod}` : `Limit ${v.policy.maxOod}` },
-      { key: 'SMALL_CALIBRATION_BUCKET', label: 'Calib Bucket', det: calCount != null ? `${meta.bucket ? meta.bucket + ': ' : ''}${calCount} ${calCount >= v.policy.minimumCalibration ? '≥' : '<'} ${v.policy.minimumCalibration}` : `Min ${v.policy.minimumCalibration}` }
+      { key: 'SMALL_CALIBRATION_BUCKET', label: 'Calib Bucket', det: calCount != null ? `${meta.bucket ? meta.bucket + ': ' : ''}${calCount} ${calCount >= v.policy.minimumCalibration ? '≥' : '<'} ${v.policy.minimumCalibration}` : `Min ${v.policy.minimumCalibration}` },
+      { key: 'INSUFFICIENT_CALIBRATION', label: 'Finite Rank', det: reasons.has('INSUFFICIENT_CALIBRATION') ? `Rank > ${calCount ?? 'bucket'} scores` : `Rank ≤ ${calCount ?? 'bucket'} scores` }
     ];
+    if (reasons.has('YIELD_OUTSIDE_DOMAIN')) {
+      gates.push({ key: 'YIELD_OUTSIDE_DOMAIN', label: 'Yield Domain', det: 'Lower bound ≤ −freq' });
+    }
+    const knownKeys = new Set(gates.map(g => g.key));
+    reasons.forEach(r => {
+      if (!knownKeys.has(r)) gates.push({ key: r, label: r, det: 'Triggered' });
+    });
+
     const gp = $('dGatePill');
     gp.textContent = reasons.size === 0 ? 'All Pass' : `${reasons.size} Triggered`;
     gp.className = 'pill-badge ' + (reasons.size === 0 ? 'pill-valued' : 'pill-fail');
@@ -1066,7 +1420,7 @@
     $('dGates').innerHTML = gates.map(g => {
       const hit = reasons.has(g.key);
       return `<div class="gate-box ${hit ? 'hit' : 'ok'}">
-        <div style="font-size:11.5px;font-weight:700;color:${hit ? 'var(--rose)' : 'var(--emerald)'}">${hit ? '✕ ' : '✓ '}${g.label}</div>
+        <div style="font-size:11.5px;font-weight:700;color:${hit ? 'var(--rose)' : 'var(--emerald)'}">${hit ? '✕ ' : '✓ '}${esc(g.label)}</div>
         <div class="mono" style="font-size:11.5px;color:var(--ink-2);margin-top:3px;">${esc(g.det)}</div>
       </div>`;
     }).join('');
@@ -1074,9 +1428,11 @@
     const reasonHelp = {
       STALE_QUOTE: `No observed trade within maxAge (${v.policy.maxAge}d). Wait for a fresher trade print or relax maxAge for exploratory sensitivity.`,
       SMALL_CALIBRATION_BUCKET: `Calibration bucket${meta?.bucket ? ' (' + meta.bucket + ')' : ''} has ${calCount ?? 'fewer than required'} residuals (< ${v.policy.minimumCalibration}). Add historical observations or lower nMin for diagnostic view.`,
+      INSUFFICIENT_CALIBRATION: `Finite-sample rank ceil((n+1)(1−α)) exceeds the ${calCount ?? 'available'} calibration scores in bucket${meta?.bucket ? ' (' + meta.bucket + ')' : ''} at α=${v.policy.alpha}. Increase α (lower coverage) or gather more calibration labels.`,
       FEW_COMPARABLES: `Only ${meta?.comparables ?? 'few'} eligible peer bonds (< ${v.policy.minimumPeers}). Expand comparable universe or lower minimumPeers.`,
       OUT_OF_DISTRIBUTION: `Mahalanobis distance (${oodVal != null ? fmt(oodVal, 2) : 'above limit'}) exceeds ${v.policy.maxOod}. Inspect feature outliers or verify inputs.`,
-      DRIFT_RECALIBRATION_REQUIRED: `Prequential residual CUSUM detected a regime shift. Recalibrate model state on representative post-shift trades.`
+      DRIFT_RECALIBRATION_REQUIRED: `Prequential residual CUSUM detected a regime shift. Recalibrate model state on representative post-shift trades.`,
+      YIELD_OUTSIDE_DOMAIN: `Lower spread bound pushes implied yield at or below minus coupon frequency; cannot reprice.`
     };
 
     const rt = $('dReasonText');
@@ -1088,7 +1444,30 @@
     }
   }
 
-  // Event listeners
+  // Event wiring (no inline onclick strings anywhere)
+  $('navInspectBtn').addEventListener('click', e => openInspector('B00002', e.currentTarget));
+  $('quickValuedBtn').addEventListener('click', e => openInspector('B00002', e.currentTarget));
+  $('quickAbstainBtn').addEventListener('click', e => openInspector('B00000', e.currentTarget));
+  $('retryInitBtn').addEventListener('click', init);
+  $('drawerCloseBtn').addEventListener('click', closeInspector);
+  $('backdrop').addEventListener('click', closeInspector);
+
+  $('colorSectorBtn').addEventListener('click', e => setScatterColor('sector', e.currentTarget));
+  $('colorStatusBtn').addEventListener('click', e => setScatterColor('status', e.currentTarget));
+  $('tabWidthBtn').addEventListener('click', e => setRightTab('width', e.currentTarget));
+  $('tabGatesBtn').addEventListener('click', e => setRightTab('gates', e.currentTarget));
+
+  $('tableBody').addEventListener('click', e => {
+    const btn = e.target.closest('.bond-link');
+    const row = e.target.closest('tr.bond-row');
+    if (btn) {
+      e.stopPropagation();
+      openInspector(btn.dataset.bondId, btn);
+    } else if (row) {
+      openInspector(row.dataset.bondId, row.querySelector('.bond-link') || row);
+    }
+  });
+
   $('searchBox').addEventListener('input', renderTable);
   $('sectorFilter').addEventListener('change', renderTable);
   $('ratingFilter').addEventListener('change', renderTable);
@@ -1100,54 +1479,125 @@
       renderTable();
     });
   });
-  document.querySelectorAll('th[data-sort]').forEach(th => {
-    th.addEventListener('click', () => {
-      const k = th.dataset.sort;
+  document.querySelectorAll('th[data-sort] .sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.parentElement.dataset.sort;
       if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = true; }
       renderTable();
     });
   });
+
+  document.querySelectorAll('[data-alpha]').forEach(btn => {
+    btn.addEventListener('click', () => setAlphaPreset(parseFloat(btn.dataset.alpha)));
+  });
+
   $('policyForm').addEventListener('submit', e => { e.preventDefault(); runValuation(); });
+
+  function onPolicyFieldEdit() {
+    if ($('autoRun').checked) {
+      scheduleRun();
+    } else if (hasValidResult) {
+      setStaleState(true, 'Policy modified — click Recompute Valuation to update results.');
+    }
+  }
+
   $('alphaSlider').addEventListener('input', e => {
-    $('alpha').value = e.target.value; updateAlphaLabel();
-    if ($('autoRun').checked) scheduleRun();
+    $('alpha').value = e.target.value;
+    updateAlphaLabel();
+    onPolicyFieldEdit();
   });
   $('alpha').addEventListener('input', () => {
-    const v = parseFloat($('alpha').value);
-    if (Number.isFinite(v)) $('alphaSlider').value = Math.min(0.5, Math.max(0.01, v));
+    const raw = $('alpha').value.trim();
+    const v = Number(raw);
+    if (raw !== '' && Number.isFinite(v) && v >= 0.001 && v <= 0.999) {
+      $('alphaSlider').value = v;
+    }
     updateAlphaLabel();
-    if ($('autoRun').checked) scheduleRun();
+    onPolicyFieldEdit();
   });
-  ['nmin', 'minPeers', 'age', 'ood'].forEach(id => {
-    $(id).addEventListener('input', () => { if ($('autoRun').checked) scheduleRun(); });
+  ['bond', 'nmin', 'minPeers', 'age', 'ood'].forEach(id => {
+    $(id).addEventListener('input', onPolicyFieldEdit);
   });
+
   $('resetBtn').addEventListener('click', () => {
     $('alpha').value = 0.1; $('alphaSlider').value = 0.1;
     $('nmin').value = 20; $('minPeers').value = 3; $('age').value = 180; $('ood').value = 8;
-    updateAlphaLabel(); runValuation();
+    updateAlphaLabel();
+    runValuation();
   });
-  $('copyCertBtn').addEventListener('click', async () => {
-    const sha = $('certSha').textContent;
-    if (sha && sha !== '—') {
-      await navigator.clipboard.writeText(sha);
-      $('copyCertBtn').textContent = 'Copied!';
-      setTimeout(() => $('copyCertBtn').textContent = 'Copy SHA-256', 1200);
+
+  async function copyWithFallback(text, btn, defaultLabel, selectEl) {
+    $('clipMsg').classList.remove('show');
+    if (!hasValidResult || !text || text === '—') return;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied!';
+      announce('Copied to clipboard');
+      setTimeout(() => { btn.textContent = defaultLabel; }, 1200);
+    } catch (err) {
+      $('clipMsg').textContent = 'Clipboard permission denied or unavailable — select the text above and copy manually.';
+      $('clipMsg').classList.add('show');
+      if (selectEl) {
+        const range = document.createRange();
+        range.selectNodeContents(selectEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+  }
+
+  $('copyCertBtn').addEventListener('click', () => {
+    copyWithFallback($('certSha').textContent, $('copyCertBtn'), 'Copy SHA-256', $('certSha'));
+  });
+  $('copyJsonBtn').addEventListener('click', () => {
+    copyWithFallback(activeRawJsonText, $('copyJsonBtn'), 'Copy JSON', $('rawJson'));
+  });
+
+  // Escape & Focus Trap inside Modal Drawer
+  document.addEventListener('keydown', e => {
+    const drawer = $('drawer');
+    if (!drawer.classList.contains('open')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeInspector();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = [...drawer.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
-  $('copyJsonBtn').addEventListener('click', async () => {
-    await navigator.clipboard.writeText($('rawJson').textContent);
-    $('copyJsonBtn').textContent = 'Copied!';
-    setTimeout(() => $('copyJsonBtn').textContent = 'Copy JSON', 1200);
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInspector(); });
 
   function scheduleRun() {
     clearTimeout(debounceTimer);
+    const check = validatePolicyForm();
+    if (check.error) {
+      if (activeAbort) { activeAbort.abort(); activeAbort = null; }
+      currentRunSeq++;
+      $('dError').textContent = check.error;
+      $('dError').classList.add('show');
+      if (hasValidResult) setStaleState(true, 'Previous result shown below is stale due to invalid policy input; copy disabled.');
+      return;
+    }
+    $('dError').classList.remove('show');
     debounceTimer = setTimeout(runValuation, 220);
   }
 
   updateAlphaLabel();
   init();
+  setInterval(refreshHealth, 30000);
 })();
 </script>
 </body>

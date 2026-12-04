@@ -29,6 +29,8 @@ class ApiIntegrationTest {
     assertTrue(b.get("lower").asDouble()<=a.get("lower").asDouble());assertTrue(b.get("upper").asDouble()>=a.get("upper").asDouble());
     assertTrue(b.get("yieldLower").asDouble()<=b.get("yield").asDouble());assertTrue(b.get("yieldUpper").asDouble()>=b.get("yield").asDouble());
     var stored=mapper.readTree(get("/valuations/B00002").body());var cert=mapper.readTree(get("/certificates/B00002").body());assertEquals(b.get("certificate"),stored.get("certificate"));assertEquals(b.get("certificate").asText(),cert.get("sha256").asText());assertEquals(.05,cert.get("policy").get("alpha").asDouble());assertEquals("B00002",cert.get("contract").get("id").asText());
+    var certA=mapper.readTree(get("/certificates/hash/"+a.get("certificate").asText()).body());assertEquals(.1,certA.get("policy").get("alpha").asDouble());
+    var certB=mapper.readTree(get("/certificates/hash/"+b.get("certificate").asText()).body());assertEquals(.05,certB.get("policy").get("alpha").asDouble());
   }
   @Test void unavailableEstimatesAndInvalidRequestsAreExplicit() throws Exception {
     var abstain=mapper.readTree(post("/valuations","{\"id\":\"B00000\"}").body());assertEquals("ABSTAIN",abstain.get("status").asText());assertTrue(abstain.get("point").isNull());assertTrue(abstain.get("yieldLower").isNull());

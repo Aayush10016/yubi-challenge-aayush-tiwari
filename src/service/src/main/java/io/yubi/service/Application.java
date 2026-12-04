@@ -16,6 +16,14 @@ public class Application {
   private final Valuator engine;
   private final Map<String, Features.Row> rows;
   private final ConcurrentMap<String, Valuator.Result> results = new ConcurrentHashMap<>();
+  private final Map<String, Map<String, Object>> certificatesBySha =
+      Collections.synchronizedMap(
+          new LinkedHashMap<>(256, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, Map<String, Object>> eldest) {
+              return size() > 4096;
+            }
+          });
 
   public Application(org.springframework.core.env.Environment environment)
       throws java.io.IOException {
@@ -94,6 +102,9 @@ public class Application {
       item.put("defaultUpper", v.upper());
       item.put("defaultYield", v.yield());
       item.put("defaultSpread", v.spread());
+      item.put(
+          "spreadSource",
+          v.status().equals("VALUED") ? "MODEL" : (r.age() < 99999 ? "OBSERVED" : "IMPUTED_PEER"));
       item.put("defaultConfidence", v.confidence());
       item.put("defaultReasons", v.reasons());
       list.add(item);
@@ -109,7 +120,28 @@ public class Application {
     if (r == null) throw new IllegalArgumentException("UNKNOWN_BOND");
     var v = engine.value(r, policy(request));
     results.put(v.id(), v);
+    certificatesBySha.put(v.certificate(), certificateBody(v, r));
     return v;
+  }
+
+  private Map<String, Object> certificateBody(Valuator.Result v, Features.Row r) {
+    return Map.of(
+        "sha256",
+        v.certificate(),
+        "canonicalOutput",
+        v.canonical(),
+        "snapshot",
+        v.snapshot(),
+        "modelVersion",
+        v.version(),
+        "policy",
+        v.policy(),
+        "contract",
+        r.bond(),
+        "valuationTime",
+        r.snapshot().time(),
+        "integrityOnly",
+        true);
   }
 
   @PostMapping("/what-if")
@@ -128,24 +160,13 @@ public class Application {
     var v = results.get(id);
     return v == null
         ? ResponseEntity.notFound().build()
-        : ResponseEntity.ok(
-            Map.of(
-                "sha256",
-                v.certificate(),
-                "canonicalOutput",
-                v.canonical(),
-                "snapshot",
-                v.snapshot(),
-                "modelVersion",
-                v.version(),
-                "policy",
-                v.policy(),
-                "contract",
-                rows.get(id).bond(),
-                "valuationTime",
-                rows.get(id).snapshot().time(),
-                "integrityOnly",
-                true));
+        : ResponseEntity.ok(certificateBody(v, rows.get(id)));
+  }
+
+  @GetMapping("/certificates/hash/{sha}")
+  public ResponseEntity<Map<String, Object>> certificateByHash(@PathVariable("sha") String sha) {
+    var cert = certificatesBySha.get(sha);
+    return cert == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(cert);
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
