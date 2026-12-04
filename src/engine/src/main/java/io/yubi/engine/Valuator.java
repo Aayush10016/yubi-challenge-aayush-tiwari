@@ -36,8 +36,10 @@ public final class Valuator {
       double[] sd,
       double[][] precision,
       double oodThreshold,
-      boolean drift) {
+      boolean drift,
+      Instant availableFrom) {
     public State {
+      Objects.requireNonNull(availableFrom);
       mean = mean.clone();
       sd = sd.clone();
       precision = Arrays.stream(precision).map(double[]::clone).toArray(double[][]::new);
@@ -78,6 +80,7 @@ public final class Valuator {
       double confidence,
       List<String> reasons,
       String snapshot,
+      Instant valuationTime,
       String version,
       Policy policy,
       String certificate) {
@@ -86,37 +89,25 @@ public final class Valuator {
     }
 
     public String canonical() {
-      return id
-          + "|"
-          + status
-          + "|"
-          + Double.toHexString(point)
-          + "|"
-          + Double.toHexString(lower)
-          + "|"
-          + Double.toHexString(upper)
-          + "|"
-          + Double.toHexString(yield)
-          + "|"
-          + Double.toHexString(yieldLower)
-          + "|"
-          + Double.toHexString(yieldUpper)
-          + "|"
-          + Double.toHexString(spread)
-          + "|"
-          + Double.toHexString(spreadLower)
-          + "|"
-          + Double.toHexString(spreadUpper)
-          + "|"
-          + Double.toHexString(confidence)
-          + "|"
-          + reasons
-          + "|"
-          + snapshot
-          + "|"
-          + version
-          + "|"
-          + policy;
+      return Canonical.fields(
+          "RESULT-v2",
+          id,
+          status,
+          Double.toHexString(point),
+          Double.toHexString(lower),
+          Double.toHexString(upper),
+          Double.toHexString(yield),
+          Double.toHexString(yieldLower),
+          Double.toHexString(yieldUpper),
+          Double.toHexString(spread),
+          Double.toHexString(spreadLower),
+          Double.toHexString(spreadUpper),
+          Double.toHexString(confidence),
+          reasons,
+          snapshot,
+          valuationTime,
+          version,
+          policy);
     }
   }
 
@@ -170,28 +161,30 @@ public final class Valuator {
     double threshold = Math.max(.1, distances[(int) Math.ceil(.99 * distances.length) - 1]);
     String version =
         Ledger.hash(
-            "engine-v1.0.0|"
-                + model
-                + "|"
-                + train.stream()
+            Canonical.fields(
+                "ENGINE-v1.1-audit",
+                model,
+                train.stream()
                     .map(
                         e ->
-                            e.row().snapshot().id()
-                                + e.row().bond()
-                                + Arrays.toString(e.row().vector())
-                                + Double.toHexString(e.spread()))
-                    .toList()
-                + "|"
-                + cal.stream()
+                            Canonical.fields(
+                                e.row().snapshot().id(),
+                                e.row().bond().canonical(),
+                                Arrays.toString(e.row().vector()),
+                                Double.toHexString(e.spread()),
+                                e.knownAt()))
+                    .toList(),
+                cal.stream()
                     .map(
                         e ->
-                            e.row().snapshot().id()
-                                + e.row().bond()
-                                + Arrays.toString(e.row().vector())
-                                + Double.toHexString(e.spread()))
-                    .toList()
-                + "|"
-                + curve);
+                            Canonical.fields(
+                                e.row().snapshot().id(),
+                                e.row().bond().canonical(),
+                                Arrays.toString(e.row().vector()),
+                                Double.toHexString(e.spread()),
+                                e.knownAt()))
+                    .toList(),
+                curve));
     return new State(
         m,
         d,
@@ -202,7 +195,11 @@ public final class Valuator {
         sd,
         precision,
         threshold,
-        false);
+        false,
+        java.util.stream.Stream.concat(train.stream(), cal.stream())
+            .map(Models.Example::knownAt)
+            .max(Comparator.naturalOrder())
+            .orElseThrow());
   }
 
   private static double distance(double[] x, double[] mean, double[] sd, double[][] precision) {
@@ -240,6 +237,10 @@ public final class Valuator {
   }
 
   public static Result value(State s, Features.Row r, Policy p) {
+    if (r.snapshot().time().isBefore(s.availableFrom()))
+      throw new IllegalArgumentException("MODEL_NOT_AVAILABLE_AS_OF");
+    if (r.snapshot().time().isBefore(s.curve().availableFrom()))
+      throw new IllegalArgumentException("CURVE_NOT_AVAILABLE_AS_OF");
     List<String> reasons = new ArrayList<>();
     int n = s.calibration.count(r.bucket());
     if (s.drift()) reasons.add("DRIFT_RECALIBRATION_REQUIRED");
@@ -289,20 +290,19 @@ public final class Valuator {
             confidence,
             reasons,
             r.snapshot().id(),
+            r.snapshot().time(),
             s.version,
             p,
             "");
     String cert =
         Ledger.hash(
-            r.bond()
-                + "|"
-                + r.snapshot().id()
-                + "|"
-                + Arrays.toString(r.vector())
-                + "|"
-                + p
-                + "|"
-                + raw.canonical());
+            Canonical.fields(
+                "VALUATION-v2",
+                r.bond().canonical(),
+                r.snapshot().id(),
+                Arrays.toString(r.vector()),
+                p,
+                raw.canonical()));
     return new Result(
         raw.id,
         raw.status,
@@ -318,6 +318,7 @@ public final class Valuator {
         confidence,
         reasons,
         raw.snapshot,
+        raw.valuationTime,
         raw.version,
         p,
         cert);

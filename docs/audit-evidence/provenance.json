@@ -1,0 +1,13 @@
+{
+  "status": "Uncommitted local audit worktree; not a Git commit",
+  "branch": "codex/submission-audit",
+  "baseFrozenGitCommit": "088e8c24e17ae70a52bede28ea7f62780f48018f",
+  "sourceManifestSha256": "39f5cf3cf9d8217f297c37497e31a04f12e33d7675e23141bdc1d3a6961d0c04",
+  "scope": "Working-file bytes of source, tests, build configuration, wrapper/archive, README and SUBMISSION; excludes target, out, git metadata and docs to avoid evidence self-reference",
+  "sourceFileCount": 60,
+  "measuredDate": "2026-12-04",
+  "deadline": "2026-12-06T17:00:00+05:30",
+  "coldCommand": "make run IMAGE=yubi-challenge-audit DOCKER_BUILD_FLAGS=\"--no-cache --network none\"",
+  "fullCommand": "make run-full IMAGE=yubi-challenge-audit",
+  "testCommand": "mvnw.cmd -B --no-transfer-progress -Dmaven.repo.local=../../work/m2 -Pservice package"
+}

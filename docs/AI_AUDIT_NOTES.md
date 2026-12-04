@@ -39,3 +39,25 @@ Empirical synthetic coverage does not establish real-market reliability. In part
 SHA-256 integrity certificates are not signed certificates. The self-referential final-commit header cannot honestly contain the exact hash of its own commit; the externally submitted frozen SHA is authoritative. This schema exception is disclosed rather than masked with an unrelated ancestor hash.
 
 Tests, timings and remote verification must be populated from retained actual run outputs. No successful cold build, final SHA, remote push, or coordinator submission is implied by an unexecuted command.
+
+## Post-freeze audit (4 December 2026)
+
+The audit was implemented and measured in a separate worktree while the original main branch stayed frozen. The candidate subsequently explicitly authorized reopening the freeze and publishing this revised submission. Audit results must not be attributed to the original frozen commit.
+
+| Actual finding | Diagnosis and fix | Verification |
+|---|---|---|
+| Peer rating migrations were ignored in comparable selection | Subject ratings used visible facts while peers used static issue ratings. Reusable snapshot indexes apply visible ratings consistently and exclude non-live peers. | AuditBoundaryTest comparable migration and future-fact regression |
+| Drift evidence reused the tested trade as a predictor | Last-trade baselines could fit their own observed label. Reconstruct each prediction strictly before the trade event, with the historical curve and only models whose labels were already available. | Prequential jump fixture also changes later government data without changing earlier diagnostics |
+| Fold ordering tracked feature time but omitted label availability | Retain knownAt for every training label and exclude labels unavailable at each residual fold. Reject valuation before the model was available. | Future-label and empty-forward-fold fallback regressions |
+| A later fitted curve could enter an earlier valuation | Stamp data-fitted curves with snapshot time; feature construction and valuation reject future curves. Manual curves are explicitly timeless assumptions. | Future-curve regression |
+| A fixed drift threshold fired across a larger sample | A threshold of four ignored repeated monitoring opportunities. Production now uses a prespecified likelihood CUSUM (10% null, 30% alternative), log(N/0.01) boundary and minimum ten observations. Adaptive-alpha bands remain a separate diagnostic. | Five seeded stress tests, prequential fixture and measured 1x/10x diagnostics; no threshold tuned to hidden test truth |
+| Public snapshot construction could bypass temporal/integrity checks | Verify both clocks, logical uniqueness, canonical ordering and supplied hash; revisions must retain instrument and fact kind. | AuditIntegrityTest |
+| Record string rendering was used as canonical contract material | Use explicit length-prefixed fields, numerical hexadecimal encoding, day-count codes, valuation time and algorithm domain tags. Certificate bytes intentionally change. | Adversarial field-boundary fixture and replay tests |
+| Rating-sector group names could collide | Rating 1 plus sector 0TECH shared a key with rating 10 plus TECH. Add an explicit boundary separator. | Sector rename invariance fixture |
+| Full-run Make path omitted normal mount setup | Share the terminating run recipe, directory setup, UID mapping and Windows path handling; change only scale. | Actual run-full command and retained log |
+| CLI accepted ignored or ambiguous options | Validate command-specific flags, reject duplicates and require input for as-of; forward service input/as-of flags. | OptionValidationTest; complete reviewer-data pipeline test |
+| Service checks were manual only | Start the actual HTTP server on an ephemeral loopback port using existing dependencies. | API health, valuation/what-if nesting, certificates, ABSTAIN nulls, 400/404 and truth-isolation tests |
+| Repeated feature ledger scans and kNN candidate-vector allocations dominated scaling | Cache immutable per-snapshot indexes and model vectors; allocate a neighbor only when it enters the bounded heap. | Measured scaling and deterministic permutation/thread tests |
+| Benchmark environment claimed seed 42 even for other inputs | Identify the actual input snapshot instead. | Final benchmark JSON |
+
+The likelihood threshold controls the union over possible change points only under a conditional miss-probability null. Dependent split-conformal panel scores need not satisfy that null. It remains an alert heuristic for this application; no distribution-shift coverage or universal false-alarm guarantee is claimed.

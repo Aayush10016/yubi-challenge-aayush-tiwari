@@ -4,48 +4,48 @@ Institution & Roll: VIT | 23BCE11572
 GitHub Repository Link: https://github.com/Aayush10016/yubi-challenge-aayush-tiwari
 Target Commit Hash: Externally recorded at freeze; see docs/FREEZE_PROTOCOL.md.
 
-The authoritative full SHA accompanies the coordinator/form submission. Inserting a commit's own hash changes that commit; this explicit header exception avoids falsely labeling an ancestor as the frozen submission.
+The authoritative full SHA accompanies the coordinator/form submission. Inserting a commit's own hash changes that commit; this disclosed header exception avoids falsely identifying an ancestor as the frozen submission.
 
 ## 1. Problem Definition
 
-Estimate clean prices for illiquid fixed-rate bullet bonds using only information available at valuation time. Supply interpretable intervals, supporting evidence and abstention when confidence cannot be defended.
+Estimate clean prices for illiquid fixed-rate bullet bonds from information available at valuation time. Return interpretable intervals, reproducible evidence and explicit abstention when support is insufficient.
 
 ## 2. Solution Approach with usecase
 
-A reviewer runs `make run`, opens the offline report, compares prices and intervals, inspects coverage and retrieves reproducible certificates. Reviewers can supply validated CSV files. The optional local dashboard changes alpha and evidence thresholds without retraining.
+Run make run, open the offline report, compare prices and intervals, and inspect calibration and certificates. Reviewers can supply validated historical CSV data. An optional dashboard changes alpha and evidence thresholds without retraining.
 
-Observed trades train spread models; separate chronological validation selects the default. Later observations calibrate uncertainty. Synthetic hidden truth is reserved for evaluation. A detected market shock forces abstention pending representative recalibration.
+Observed trades train models; separate chronological validation selects the default; later observations calibrate uncertainty. Hidden synthetic truth is reserved for evaluation. A detected shock requires representative recalibration.
 
 ## 3. User Interface Design
 
-The self-contained HTML report offers searchable valuations, SVG reliability and evidence plots, model comparisons, conditional coverage and timings. JSON preserves machine-readable outcomes. The optional Spring dashboard supports live what-if requests and certificate inspection.
+Self-contained HTML provides searchable valuations, SVG reliability/evidence plots, model comparisons, conditional coverage and timings. JSON retains machine-readable outputs. The optional Spring dashboard exposes live what-if requests and certificates.
 
 ## 4. System Architecture & Technical Approach
 
-Six Java 17 Maven modules separate contracts, inference, simulation, evaluation, CLI and optional service. Default runtime code has no external dependencies.
+Six Java 17 Maven modules separate contracts, inference, simulation, evaluation, CLI and optional service. Default runtime uses only the JDK.
 
-An immutable bitemporal ledger filters event and knowledge times. Backward schedules support six day counts, short first stubs and month-end anchoring. Double pricing is checked against DECIMAL128 log/exp discounting and independent reference-date enumeration. Yield inversion combines Newton iteration with bisection.
+Immutable bitemporal snapshots verify event/knowledge clocks and integrity. Labels retain availability time; historical predictions reject future labels and curves. Schedules support six day counts, short first stubs and month-end anchoring. Double pricing is checked against DECIMAL128 and independent reference-date enumeration. Yield inversion combines Newton iteration and bisection.
 
-A profiled Nelson-Siegel curve supplies matched-maturity government yields. Empirical-Bayes hierarchical pooling, Cholesky ridge and bounded kNN predict transformed spreads. Expanding-window residuals fit a difficulty scale. Mondrian finite-sample ranks calibrate normalized errors; exact repricing maps spread intervals into price intervals.
+Profiled Nelson-Siegel curves supply matched-maturity yields. Hierarchical pooling, Cholesky ridge and bounded kNN predict transformed spreads. Expanding-window residuals fit difficulty. Mondrian finite-sample ranks calibrate normalized errors; exact monotone repricing maps spread intervals into price intervals.
 
 ## 5. Invariants/Concurrency/Edge Conditions
 
-Tests cover 10,000 random pricing cases, reference prices, monotonicity, inversion, schedule properties, late corrections, future-data isolation, exact interval membership, nesting, replay and deterministic parallel ordering. Atomic state replacement prevents mixed model/calibration reads. Mahalanobis support checks and small-bucket, stale-data and drift gates return explicit ABSTAIN outcomes.
+Tests cover 10,000 randomized pricing cases, independent references, accrual bounds, inversion, future-data isolation, visible rating migrations, exact interval membership, nesting, canonical replay, thread ordering and concurrent state swaps. Atomic replacement prevents mixed model/calibration reads. Support, staleness, calibration and drift gates return ABSTAIN. Live HTTP tests cover health, valuations, what-if, certificates, null abstentions and invalid requests.
 
-Coverage requires exchangeability within calibration groups. Synthetic dependence, noisy trade labels, latent-truth scoring, distribution shift and selective acceptance prevent unconditional claims. SHA-256 certificates establish integrity, not authenticated signatures.
+Drift scoring reconstructs features strictly before each trade. A likelihood CUSUM accounts for observation count; its false-alarm interpretation requires a conditional null not guaranteed by dependent panels. Adaptive alpha is diagnostic. Exchangeability, noisy labels, latent truth and selective acceptance limit coverage claims. Certificates establish integrity, not authenticated signatures.
 
 ## 6. Empirical Benchmarks
 
-On Temurin 17.0.17 Linux with four active processors, the fresh-clone offline cold run took 29.85 seconds. All 23 tests passed; the final full Maven suite took 35.993 seconds, including two complete deterministic demo runs and reviewer-data checks.
+On Intel i5-11300H, Docker/WSL2 Linux, Temurin 17.0.17 and four active processors, offline cold make run took 33 seconds with a pre-pulled base and no layer cache; pipeline time was 9.79 seconds. All 38 tests passed; Maven suite/build took 47.994 seconds. These audit-worktree measurements are retained under docs/audit-evidence.
 
-Across seeds 42–46, ridge averaged 6.94 bp spread MAE and 0.414 clean-price MAE. At nominal 90%, raw normal price coverage was 98.67%, with 33.22% abstention. Normal seed 44 entirely abstained. Under stress, ridge raw coverage was zero and production abstained on every bond. These are synthetic results, not market evidence. Raw metrics, latency distributions and 1x/10x scaling are retained under docs/evidence.
+Across seeds 42–46, 180 bonds each, ridge averaged 6.94 bp spread MAE and 0.414 clean-price MAE. Raw normal coverage was 98.67% at nominal 90%, with 17.11% abstention. Stress raw coverage was zero and production abstained on every bond. These synthetic results provide no market guarantee. Single-valuation p95 was 28.09 microseconds; repeated 10,000-request batch p95 was 97.44 milliseconds.
 
 ## 7. Trade-offs & 10x Scalability
 
-The versioned build-tool archive trades repository size for a checksum-pinned offline container build. Spring and test tooling remain outside that container path. Feature construction scans snapshots and comparables per bond; snapshot indexes and cached rating-sector/maturity aggregates are the next scaling step. kNN caps candidate work at 4,000 rows. A timing guard explicitly reports reduced experimental repeats.
+A checksum-pinned build-tool archive trades repository size for offline container reproducibility. Spring and test tooling stay outside the default path. Snapshot indexes and cached kNN vectors reduce repeated work. Matched seed-42 feature/fitting time rose from 0.507 to 2.439 seconds at 180/1,800 bonds. Comparable scans remain quadratic; range indexes and issuer aggregates are the next improvement.
 
-Unsupported instruments include callable, floating-rate and defaulted bonds. These are synthetic experiments, not market-validation evidence. The 10,000-request batch benchmark repeats the demo universe rather than representing 10,000 distinct issuers.
+Full-scale runs may exceed the demo budget; reduced repeats are explicitly reported. Callable, floating-rate, defaulted bonds, long stubs and adjusted-date pricing remain unsupported. The 10,000-request benchmark repeats the demo universe.
 
 ## 8. AI Assistance Audit Log
 
-OpenAI Codex assisted construction and verification. Actual flaws included incorrectly varying regular coupon amounts by day-count length, month-end reference drift, repeated ledger hashing, missing Spring route-parameter names and collapsed 30/360 remaining time. Diagnosis, fixes, regression tests and remaining limitations are documented in docs/AI_AUDIT_NOTES.md. No prior-chat test claims, invented timings or fabricated commit hashes are used.
+OpenAI Codex assisted implementation and verification. Actual flaws included day-count-dependent regular coupons, month-end reference drift, stale peer ratings, self-conditioned drift scoring and a fixed drift threshold that failed at larger sample sizes. Diagnosis, fixes, regressions and remaining limits appear in docs/AI_AUDIT_NOTES.md. No invented measurements, test results or commit hashes are used.

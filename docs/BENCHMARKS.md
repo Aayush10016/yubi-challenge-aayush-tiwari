@@ -1,45 +1,49 @@
 # Measured benchmark evidence
 
-All results are synthetic. Normal and stress experiments use seeds 42–46 with 180 bonds per scenario. Values below are unweighted seed means ± sample standard deviation, n=5. Price errors are per 100 face; spread errors are basis points. Coverage is raw interval coverage before production abstention.
+Audit measurements from 4 December 2026, collected before the candidate authorized publication of the revised submission. Raw final audit evidence is in audit-evidence/. The evidence/ directory retains the original frozen submission's measurements and must not be mixed with these results.
+
+All data are synthetic. Seeds 42–46, 180 bonds each, normal and stress. Each entry is an unweighted seed mean ± sample standard deviation, n=5. Price errors are per 100 face; spread errors are basis points. Coverage is raw interval coverage before production abstention, at nominal 90%.
 
 | Scenario | Model | Spread MAE bp | Price MAE | Price coverage | Mean width | Abstention |
 |---|---|---|---|---|---|---|
 | Normal | last-trade | 10.6150 ± 0.3566 | 0.6306 ± 0.0301 | 0.9311 ± 0.0250 | 3.1443 ± 0.3197 | 0.1711 ± 0.0209 |
 | Normal | median | 11.3462 ± 1.3636 | 0.6754 ± 0.0964 | 0.9700 ± 0.0178 | 3.6985 ± 0.6955 | 0.1711 ± 0.0209 |
 | Normal | shrinkage | 24.2407 ± 2.2228 | 1.4861 ± 0.2126 | 0.9044 ± 0.0198 | 6.4541 ± 0.9319 | 0.1711 ± 0.0209 |
-| Normal | ridge | 6.9447 ± 0.8976 | 0.4144 ± 0.0566 | 0.9867 ± 0.0238 | 2.9753 ± 0.5300 | 0.3322 ± 0.3737 |
+| Normal | ridge | 6.9447 ± 0.8976 | 0.4144 ± 0.0566 | 0.9867 ± 0.0238 | 2.9753 ± 0.5300 | 0.1711 ± 0.0209 |
 | Normal | knn | 17.5655 ± 0.9819 | 1.0332 ± 0.0265 | 0.9511 ± 0.0186 | 4.9634 ± 0.1487 | 0.1711 ± 0.0209 |
-| Stress | last-trade | 218.5308 ± 6.0086 | 11.3778 ± 0.6773 | 0.1267 ± 0.0287 | 3.3510 ± 0.3195 | 0.2478 ± 0.0262 |
-| Stress | median | 241.4539 ± 7.3530 | 12.5492 ± 0.7945 | 0.0000 ± 0.0000 | 3.9094 ± 0.3064 | 1.0000 ± 0.0000 |
-| Stress | shrinkage | 179.7938 ± 6.1617 | 8.9631 ± 0.6196 | 0.0011 ± 0.0025 | 5.8606 ± 0.4433 | 1.0000 ± 0.0000 |
-| Stress | ridge | 172.3376 ± 4.5869 | 8.5935 ± 0.5296 | 0.0000 ± 0.0000 | 2.5637 ± 0.1922 | 1.0000 ± 0.0000 |
-| Stress | knn | 176.3764 ± 4.4851 | 8.7479 ± 0.5187 | 0.0022 ± 0.0050 | 4.5854 ± 0.6544 | 1.0000 ± 0.0000 |
+| Stress | last-trade | 218.8204 ± 6.3441 | 11.3925 ± 0.6905 | 0.1256 ± 0.0285 | 3.3535 ± 0.3077 | 1.0000 ± 0.0000 |
+| Stress | median | 243.7817 ± 8.7274 | 12.7162 ± 0.8652 | 0.0022 ± 0.0030 | 3.7376 ± 0.2271 | 1.0000 ± 0.0000 |
+| Stress | shrinkage | 179.7938 ± 6.1617 | 8.9631 ± 0.6196 | 0.0011 ± 0.0025 | 5.8009 ± 0.4500 | 1.0000 ± 0.0000 |
+| Stress | ridge | 172.3560 ± 4.5954 | 8.5948 ± 0.5299 | 0.0000 ± 0.0000 | 2.5522 ± 0.1899 | 1.0000 ± 0.0000 |
+| Stress | knn | 176.3771 ± 4.4873 | 8.7480 ± 0.5189 | 0.0022 ± 0.0030 | 4.4169 ± 0.5756 | 1.0000 ± 0.0000 |
 
-The validation-selected default is ridge. Normal seed 44 entirely abstained after the observable drift diagnostic fired, so conservative gating has a material cost even in the normal scenario. Stress raw price coverage is zero for ridge, and production abstains for all five stress seeds. Accepted coverage is undefined when no predictions are accepted; JSON uses null. These failures and costs are not hidden.
+Separate chronological validation selects ridge. The revised prequential monitor scores each trade strictly before its event, using a historical curve. Normal ridge abstention is 17.11%; no normal ridge seed entirely abstains. Stress ridge raw coverage remains zero and production abstains for all five stress seeds. Accepted coverage is undefined when nothing is accepted; JSON uses null. Other models' failures remain visible. The monitor's prespecified likelihood threshold accounts for observation count; its conditional-null interpretation is not guaranteed for this dependent panel.
 
-## Runtime and provenance
+## Environment and cold execution
 
-Fresh-clone offline cold make run: 29.85 seconds wall time. Base image was pre-pulled; build layers were not cached; build and runtime networking were disabled. Tested source commit: `1661c254a2fbcd681cb9ae16d1ac61c9e98bdf83`. The final documentation-only commit is identified externally at freeze.
+Intel Core i5-11300H, eight host logical processors, Windows 11 / Docker Desktop WSL2; approximately 3.7 GiB container memory. Temurin 17.0.17+10 Linux amd64, four active processors; build heap 256 MiB and runtime heap 384 MiB, SerialGC. Final cold make run: 33 seconds (21 build + 12 runtime, integer-second Make timing); application pipeline 9.791193962 seconds. Base image pre-pulled; no layer cache; build and runtime network disabled. This is an uncommitted source worktree, not a new public commit or clean Git clone. The source fingerprint is recorded in audit-evidence/provenance.json.
 
-CPU: Intel Core i5-11300H, eight host logical processors; JVM active processors: four. Docker Desktop/WSL2 Linux, approximately 3.7 GiB container memory. JDK 17.0.17+10. Build heap 256 MiB; batch heap 384 MiB; Serial GC. Earlier 131-second and 223-second runs under the former settings are retained in this folder. A 55,248,022-byte checksum-pinned vendored build-tool archive removes network resolution from the build.
+The unchanged versioned 55,248,022-byte build archive is verified before offline resolution. OCI digest was reverified against the registry. Original frozen baseline cold-clone evidence and JRE/JDK comparison remain in evidence/; no new runtime-image comparison was performed. Host contention explains variability; these single runs are not latency guarantees.
 
-Single valuation latency, microseconds: {"p50":24.496,"p95":76.174,"p99":284.916}. Batch of 10,000 requests, milliseconds: {"p50":103.051318,"p95":165.168595,"p99":165.168595}. Seven batch repeats have limited tail resolution; p95/p99 can coincide. The batch repeats the 180-bond universe.
+## Latency and throughput
 
-Precomputed-flow throughput: double 3872044 prices/s; DECIMAL128 3590 prices/s. See benchmarks.json for warmup, iteration and environment details; this custom harness is not a substitute for a full production capacity study.
+Single valuation microseconds: {"p50":18.368,"p95":28.093,"p99":46.137}. Ten-thousand-request batch milliseconds: {"p50":82.796824,"p95":97.436461,"p99":97.436461}. Seven batch repeats have limited tail resolution; p95/p99 can coincide. The batch repeats the 180-bond universe. Warmup/iterations and environment are retained in benchmarks.json.
 
-## Scaling
+Cached-flow throughput: double 6051941 prices/s; DECIMAL128 9142 prices/s. This custom harness is a diagnostic, not a production capacity claim.
 
-Matched seed 42, same final algorithm, sequential 1x/10x measurements:
+## Matched 1x/10x measurement
 
 | Bonds | Facts | Generation s | Features + fit s | Batch s | Accepted |
 |---|---|---|---|---|---|
-| 180 | 1651 | 0.0636 | 0.5101 | 0.0465 | 146 |
-| 1800 | 15957 | 0.0589 | 15.6562 | 0.0869 | 1705 |
+| 180 | 1651 | 0.1105 | 0.5074 | 0.0271 | 146 |
+| 1800 | 15957 | 0.0740 | 2.4391 | 0.0987 | 1705 |
 
-This is one matched run, not a confidence interval; 1x precedes 10x and benefits differently from JIT. Feature scans, candidate-vector construction and fitting dominate, rather than the final batch. Cache immutable candidate vectors and build per-snapshot bond/issuer/rating-sector/maturity indexes as the next remediation.
+Seed 42 normal, sequential 1x then 10x; one matched run, not a confidence interval. Snapshot indexes and cached candidate vectors remove repeated ledger scans and allocations. Comparable candidate scanning and fitting remain the scaling bottlenecks; add rating-sector/maturity range indexes and issuer aggregates next. Drift evidence is retained in scaling.json: 3/57 nominal misses at 1x and 66/594 at 10x; neither triggers the corrected alert.
 
-## Limits
+## Statistical limits
 
-Observed noisy labels and latent truth are different targets. Evaluation now expresses oracle spread relative to the fitted benchmark, and every reported price-coverage value equals its corresponding spread-coverage value. Binomial guarantees do not follow for a dependent, shifted synthetic panel. Alpha adaptation and CUSUM are diagnostics, not arbitrary-drift guarantees. Raw JSON retains all models, alpha levels, errors, Winkler/pinball scores, ECE and bucket coverage.
+Noisy observed-label calibration and latent-truth scoring are different targets. Correlated bonds, chronological sampling, selection by abstention and market shift prevent unconditional binomial guarantees. The independent exchangeable-score test checks the rank theorem under its own assumptions. Price-coverage and spread-coverage events are equal under exact repricing for a fixed curve; this does not cover arbitrary benchmark estimation error. Adaptive alpha is diagnostic and does not restore arbitrary-shift coverage. Raw JSON includes 80/90/95% levels, all models, bucket coverage, Winkler/pinball scores and ECE.
 
-Runtime comparison used pre-pulled images: separate-JRE build/run 47.40 seconds wall (45 rounded by Make), JDK reuse 23.14 seconds. These are single trials with host variability; fresh network pull cost was excluded. JDK reuse was selected and avoids downloading a second base image.
+## Larger terminating command
+
+Final make run-full completed all ten 1,800-bond experiments, five normal and five stress seeds, in 78 seconds total with cached Docker layers; application pipeline 64.475066554 seconds. This is not a second cold-build measurement. Raw results, phase timings and log are in audit-evidence/full-*.

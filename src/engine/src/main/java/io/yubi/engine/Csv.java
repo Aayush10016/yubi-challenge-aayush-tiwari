@@ -90,7 +90,8 @@ public final class Csv {
           double value = Double.parseDouble(r[6]);
           if (kind == Ledger.Kind.RATING && (value < 1 || value > 10 || value != Math.rint(value)))
             throw new IllegalArgumentException();
-          if (kind == Ledger.Kind.CURVE && !(Double.parseDouble(r[2]) > 0))
+          if (kind == Ledger.Kind.CURVE
+              && (!Double.isFinite(Double.parseDouble(r[2])) || !(Double.parseDouble(r[2]) > 0)))
             throw new IllegalArgumentException();
           facts.add(
               new Ledger.Fact(

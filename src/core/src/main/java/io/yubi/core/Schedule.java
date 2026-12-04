@@ -18,6 +18,8 @@ public final class Schedule {
       LocalDate start, LocalDate end, LocalDate payment, LocalDate referenceStart) {}
 
   public static List<Period> periods(Bond b, Adjustment adjustment, Predicate<LocalDate> holiday) {
+    if (java.time.temporal.ChronoUnit.MONTHS.between(b.issue(), b.maturity()) / (12 / b.frequency())
+        > 10000) throw new IllegalArgumentException("SCHEDULE_TOO_LARGE");
     List<LocalDate> dates = new ArrayList<>();
     dates.add(b.maturity());
     for (int i = 1; ; i++) {

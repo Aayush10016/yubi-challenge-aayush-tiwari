@@ -64,7 +64,8 @@ public final class Experiment {
           Trainer.monitor(
               Valuator.train(
                   model, fitted.training(), fitted.calibration(), fitted.state().curve()),
-              fitted.test());
+              input,
+              fitted.test().get(0).snapshot().time());
       for (double alpha : new double[] {0.2, 0.1, 0.05}) {
         double mae = 0,
             mse = 0,

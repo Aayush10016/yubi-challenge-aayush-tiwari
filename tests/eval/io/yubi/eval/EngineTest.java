@@ -31,7 +31,7 @@ class EngineTest {
   @Test void permutationThreadsAndAtomicSwaps() throws Exception {
     var engine=new Valuator(fitted.state());var policy=Valuator.Policy.defaults();var expected=engine.batch(fitted.test(),policy,1);
     List<Features.Row> shuffled=new ArrayList<>(fitted.test());Collections.shuffle(shuffled,new Random(42));assertEquals(expected,engine.batch(shuffled,policy,4));
-    var s=fitted.state();var other=new Valuator.State(s.model(),s.difficulty(),s.calibration(),s.curve(),s.version()+"-B",s.mean(),s.sd(),s.precision(),s.oodThreshold(),s.drift());var expectedB=new Valuator(other).batch(shuffled,policy,1);
+    var s=fitted.state();var other=new Valuator.State(s.model(),s.difficulty(),s.calibration(),s.curve(),s.version()+"-B",s.mean(),s.sd(),s.precision(),s.oodThreshold(),s.drift(),s.availableFrom());var expectedB=new Valuator(other).batch(shuffled,policy,1);
     var pool=Executors.newFixedThreadPool(4);try{
       List<Future<?>> tasks=new ArrayList<>();for(int t=0;t<3;t++)tasks.add(pool.submit(()->{for(int i=0;i<50;i++){var actual=engine.batch(shuffled,policy,1);assertTrue(actual.equals(expected)||actual.equals(expectedB));}}));
       tasks.add(pool.submit(()->{for(int i=0;i<1000;i++)engine.replace(i%2==0?other:fitted.state());}));for(var f:tasks)f.get();

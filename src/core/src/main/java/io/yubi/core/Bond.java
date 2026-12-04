@@ -16,11 +16,31 @@ public record Bond(
     int frequency,
     DayCount dayCount,
     boolean eom) {
+  /** Canonical contract material, including every numerical convention. */
+  public String canonical() {
+    return Canonical.fields(
+        "BOND-v2",
+        id,
+        issuer,
+        rating,
+        sector,
+        secured,
+        Double.toHexString(size),
+        issue,
+        maturity,
+        Double.toHexString(coupon),
+        frequency,
+        dayCount.code(),
+        eom);
+  }
+
   public Bond {
     if (id == null
         || id.isBlank()
         || issuer == null
+        || issuer.isBlank()
         || sector == null
+        || sector.isBlank()
         || dayCount == null
         || issue == null
         || maturity == null

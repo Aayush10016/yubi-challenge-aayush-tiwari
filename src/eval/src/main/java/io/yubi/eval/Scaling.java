@@ -37,7 +37,12 @@ public final class Scaling {
               "accepted",
               results.stream().filter(x -> x.status().equals("VALUED")).count(),
               "seed",
-              42));
+              42,
+              "driftAssessment",
+              Trainer.assessDrift(
+                  fitted.state(),
+                  new Csv.Input(data.bonds(), new Ledger(data.facts())),
+                  Market.at(180))));
     }
     return Map.of(
         "scales",

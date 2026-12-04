@@ -3,8 +3,31 @@ package io.yubi.engine;
 import java.util.*;
 
 /** Nelson-Siegel curve: bounded tau profile search, linear least squares for betas. */
-public record Curve(double level, double slope, double curvature, double tau) {
+public record Curve(
+    double level, double slope, double curvature, double tau, java.time.Instant availableFrom) {
+  /**
+   * A manually supplied timeless curve; data-fitted curves must be stamped with their snapshot
+   * time.
+   */
+  public Curve(double level, double slope, double curvature, double tau) {
+    this(level, slope, curvature, tau, java.time.Instant.MIN);
+  }
+
+  public Curve asOf(java.time.Instant time) {
+    return new Curve(level, slope, curvature, tau, time);
+  }
+
+  public Curve {
+    Objects.requireNonNull(availableFrom);
+    if (!Double.isFinite(level)
+        || !Double.isFinite(slope)
+        || !Double.isFinite(curvature)
+        || !Double.isFinite(tau)
+        || tau <= 0) throw new IllegalArgumentException("INVALID_CURVE");
+  }
+
   public double yield(double years) {
+    if (!Double.isFinite(years) || years < 0) throw new IllegalArgumentException("INVALID_TENOR");
     double x = Math.max(1e-8, years) / tau, a = -Math.expm1(-x) / x;
     return level + slope * a + curvature * (a - Math.exp(-x));
   }
@@ -32,6 +55,7 @@ public record Curve(double level, double slope, double curvature, double tau) {
         best = c;
       }
     }
+    if (best == null) throw new IllegalArgumentException("CURVE_NUMERICAL_RANGE");
     return best;
   }
 }

@@ -36,7 +36,10 @@ public final class Uncertainty {
     List<Double> y = new ArrayList<>();
     var frames = train.stream().map(e -> e.row().snapshot().time()).distinct().sorted().toList();
     for (var frame : frames) {
-      var past = train.stream().filter(e -> e.row().snapshot().time().isBefore(frame)).toList();
+      var past =
+          train.stream()
+              .filter(e -> e.row().snapshot().time().isBefore(frame) && !e.knownAt().isAfter(frame))
+              .toList();
       if (past.size() < 10) continue;
       Models.Model fitted = Models.fit(model, past);
       for (var e : train) {
@@ -59,6 +62,8 @@ public final class Uncertainty {
       List<Double> all = new ArrayList<>();
       for (var e : data) {
         double s = Math.abs(e.spread() - m.predict(e.row())) / d.sigma(e.row());
+        if (!Double.isFinite(s) || s < 0)
+          throw new IllegalArgumentException("INVALID_CALIBRATION_SCORE");
         all.add(s);
         grouped.computeIfAbsent(e.row().bucket(), k -> new ArrayList<>()).add(s);
       }

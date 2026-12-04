@@ -12,8 +12,14 @@ public final class Main {
   private Main() {}
 
   public static void main(String[] args) {
+    int code = execute(args);
+    if (code != 0) System.exit(code);
+  }
+
+  static int execute(String[] args) {
     try {
       run(args);
+      return 0;
     } catch (Exception error) {
       System.err.println(
           Json.of(
@@ -22,20 +28,40 @@ public final class Main {
                   String.valueOf(error.getMessage()),
                   "type",
                   error.getClass().getSimpleName())));
-      System.exit(2);
+      return 2;
     }
   }
 
   private static void run(String[] args) throws Exception {
     String command = args.length == 0 ? "evaluate" : args[0];
+    if (!List.of("simulate", "valuate", "evaluate", "report", "serve", "bench").contains(command))
+      throw new IllegalArgumentException("UNKNOWN_COMMAND");
     Map<String, String> options = new HashMap<>();
     for (int i = 1; i < args.length; i += 2) {
       if (i + 1 >= args.length
           || !List.of("--scale", "--input", "--out", "--seed", "--asof").contains(args[i]))
         throw new IllegalArgumentException(
             "Usage: simulate|valuate|evaluate|report|serve [--scale demo|full] [--input dir] [--out dir] [--seed n]");
-      options.put(args[i], args[i + 1]);
+      if (options.putIfAbsent(args[i], args[i + 1]) != null)
+        throw new IllegalArgumentException("DUPLICATE_OPTION: " + args[i]);
     }
+    Set<String> allowed =
+        switch (command) {
+          case "simulate" -> Set.of("--scale", "--out", "--seed");
+          case "bench" -> Set.of("--out");
+          case "serve" -> Set.of("--input", "--asof");
+          default -> Set.of("--scale", "--input", "--out", "--seed", "--asof");
+        };
+    for (String option : options.keySet())
+      if (!allowed.contains(option))
+        throw new IllegalArgumentException("OPTION_NOT_APPLICABLE: " + option);
+    if (options.containsKey("--asof") && !options.containsKey("--input"))
+      throw new IllegalArgumentException("--asof requires --input");
+    if (command.equals("valuate") && !options.containsKey("--input"))
+      throw new IllegalArgumentException("valuate requires --input");
+    if (options.containsKey("--input")
+        && (options.containsKey("--seed") || options.containsKey("--scale")))
+      throw new IllegalArgumentException("--seed and --scale do not apply to reviewer input");
     String scale = options.getOrDefault("--scale", "demo");
     if (!List.of("demo", "full").contains(scale))
       throw new IllegalArgumentException("INVALID_SCALE");
@@ -52,14 +78,16 @@ public final class Main {
       Path service = Path.of("src/service/target/service-1.0.0.jar");
       if (!Files.exists(service))
         throw new IllegalArgumentException("Build the optional service profile first: make serve");
-      int exit =
-          new ProcessBuilder(
+      List<String> serviceArgs =
+          new ArrayList<>(
+              List.of(
                   Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                   "-jar",
-                  service.toString())
-              .inheritIO()
-              .start()
-              .waitFor();
+                  service.toString()));
+      if (options.containsKey("--input"))
+        serviceArgs.add("--yubi.input=" + Path.of(options.get("--input")).toAbsolutePath());
+      if (options.containsKey("--asof")) serviceArgs.add("--yubi.asof=" + options.get("--asof"));
+      int exit = new ProcessBuilder(serviceArgs).inheritIO().start().waitFor();
       if (exit != 0) throw new IllegalStateException("SERVICE_EXIT_" + exit);
       return;
     }

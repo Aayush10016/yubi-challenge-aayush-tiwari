@@ -5,6 +5,12 @@ import java.time.temporal.ChronoUnit;
 
 /** Year fraction; ICMA requires a reference coupon period. Dates are unadjusted. */
 public interface DayCount {
+  /** Stable contract identifier; custom implementations must supply their own immutable code. */
+  default String code() {
+    if (this instanceof Enum<?> e) return e.name();
+    throw new IllegalArgumentException("DAY_COUNT_CODE_REQUIRED");
+  }
+
   double fraction(
       LocalDate a, LocalDate b, LocalDate referenceStart, LocalDate referenceEnd, int frequency);
 

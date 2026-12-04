@@ -1,12 +1,26 @@
 package io.yubi.engine;
 
+import java.time.Instant;
 import java.util.*;
 
 /** Pure JDK spread models. Targets use asinh(spread/100bp), permitting negative spreads. */
 public final class Models {
   private Models() {}
 
-  public record Example(Features.Row row, double spread) {}
+  /** Label provenance: knownAt is the time the observed label became available. */
+  public record Example(Features.Row row, double spread, Instant knownAt) {
+    public Example {
+      if (row == null
+          || knownAt == null
+          || !Double.isFinite(spread)
+          || knownAt.isBefore(row.snapshot().time()))
+        throw new IllegalArgumentException("INVALID_TRAINING_LABEL");
+    }
+
+    public Example(Features.Row row, double spread) {
+      this(row, spread, row.snapshot().time());
+    }
+  }
 
   public interface Model {
     double predict(Features.Row row);
@@ -118,46 +132,86 @@ public final class Models {
     // checks.
     List<Example> candidates =
         data.size() <= 4000 ? data : data.subList(data.size() - 4000, data.size());
+    record Candidate(String id, Instant time, double[] vector, double target) {}
+    List<Candidate> cached =
+        candidates.stream()
+            .map(
+                e ->
+                    new Candidate(
+                        e.row().bond().id(),
+                        e.row().snapshot().time(),
+                        e.row().vector(),
+                        transform(e.spread())))
+            .toList();
     return new Model() {
       public String name() {
         return name;
       }
 
-      public double predict(Features.Row r) {
-        record Neighbor(double distance, double value) {}
-        ;
-        PriorityQueue<Neighbor> heap =
-            new PriorityQueue<>(Comparator.comparingDouble(Neighbor::distance).reversed());
-        double[] x = r.vector();
-        for (Example e : candidates) {
-          if (e.row().bond().id().equals(r.bond().id())) continue;
-          double[] v = e.row().vector();
+      public double predict(Features.Row row) {
+        record Neighbor(double distance, Candidate candidate) {}
+        Comparator<Neighbor> order =
+            Comparator.comparingDouble(Neighbor::distance)
+                .thenComparing(n -> n.candidate().id())
+                .thenComparing(n -> n.candidate().time());
+        PriorityQueue<Neighbor> heap = new PriorityQueue<>(order.reversed());
+        double[] x = row.vector();
+        for (Candidate candidate : cached) {
+          if (candidate.id().equals(row.bond().id())) continue;
           double d = 0;
-          for (int j = 1; j < v.length; j++) d += Math.pow(v[j] - x[j], 2);
-          heap.add(new Neighbor(d, transform(e.spread())));
-          if (heap.size() > 15) heap.poll();
+          double[] v = candidate.vector();
+          for (int j = 1; j < v.length; j++) {
+            double delta = v[j] - x[j];
+            d += delta * delta;
+          }
+          if (heap.size() < 15) heap.add(new Neighbor(d, candidate));
+          else {
+            Neighbor worst = heap.peek();
+            if (d < worst.distance()
+                || (d == worst.distance()
+                    && (candidate.id().compareTo(worst.candidate().id()) < 0
+                        || (candidate.id().equals(worst.candidate().id())
+                            && candidate.time().isBefore(worst.candidate().time()))))) {
+              heap.poll();
+              heap.add(new Neighbor(d, candidate));
+            }
+          }
         }
-        double sum = 0, w = 0;
         List<Neighbor> sorted = new ArrayList<>(heap);
-        sorted.sort(
-            Comparator.comparingDouble(Neighbor::distance).thenComparingDouble(Neighbor::value));
+        sorted.sort(order);
+        double sum = 0, weight = 0;
         for (Neighbor n : sorted) {
-          double a = 1 / (1e-4 + n.distance());
-          sum += a * n.value();
-          w += a;
+          double w = 1 / (1e-4 + n.distance());
+          sum += w * n.candidate().target();
+          weight += w;
         }
-        return w == 0 ? r.comparableMedian() : inverse(sum / w);
+        return weight == 0 ? row.comparableMedian() : inverse(sum / weight);
       }
     };
   }
 
   private static List<String> keys(Features.Row r) {
-    return List.of("R" + r.rating(), "S" + r.rating() + r.bond().sector(), "I" + r.bond().issuer());
+    return List.of(
+        "R" + r.rating(), "S" + r.rating() + ":" + r.bond().sector(), "I" + r.bond().issuer());
   }
 
   /** Cholesky solution of regularized normal equations; intercept receives tiny stabilization. */
   public static double[] solve(double[][] x, double[] y, double lambda) {
+    if (x == null
+        || y == null
+        || x.length == 0
+        || x.length != y.length
+        || x[0] == null
+        || x[0].length == 0
+        || !Double.isFinite(lambda)
+        || lambda < 0) throw new IllegalArgumentException("INVALID_LINEAR_SYSTEM");
     int p = x[0].length;
+    for (int i = 0; i < x.length; i++) {
+      if (x[i] == null || x[i].length != p || !Double.isFinite(y[i]))
+        throw new IllegalArgumentException("INVALID_LINEAR_SYSTEM");
+      for (double value : x[i])
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("INVALID_LINEAR_SYSTEM");
+    }
     double[][] a = new double[p][p];
     double[] b = new double[p];
     for (int i = 0; i < x.length; i++)
@@ -166,12 +220,18 @@ public final class Models {
         for (int k = 0; k < p; k++) a[j][k] += x[i][j] * x[i][k];
       }
     for (int j = 0; j < p; j++) a[j][j] += j == 0 ? 1e-10 : lambda;
+    for (int i = 0; i < p; i++) {
+      if (!Double.isFinite(b[i])) throw new IllegalArgumentException("LINEAR_SYSTEM_RANGE");
+      for (double v : a[i])
+        if (!Double.isFinite(v)) throw new IllegalArgumentException("LINEAR_SYSTEM_RANGE");
+    }
     double[][] l = new double[p][p];
     for (int i = 0; i < p; i++)
       for (int j = 0; j <= i; j++) {
         double s = a[i][j];
         for (int k = 0; k < j; k++) s -= l[i][k] * l[j][k];
-        l[i][j] = i == j ? Math.sqrt(Math.max(s, 1e-15)) : s / l[j][j];
+        if (i == j && !(s > 0)) throw new IllegalArgumentException("ILL_CONDITIONED_SYSTEM");
+        l[i][j] = i == j ? Math.sqrt(s) : s / l[j][j];
       }
     double[] z = new double[p], result = new double[p];
     for (int i = 0; i < p; i++) {
@@ -184,6 +244,8 @@ public final class Models {
       for (int k = i + 1; k < p; k++) s -= l[k][i] * result[k];
       result[i] = s / l[i][i];
     }
+    for (double value : result)
+      if (!Double.isFinite(value)) throw new IllegalArgumentException("LINEAR_SYSTEM_RANGE");
     return result;
   }
 }
