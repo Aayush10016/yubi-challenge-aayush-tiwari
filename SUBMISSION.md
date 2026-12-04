@@ -46,6 +46,4 @@ A checksum-pinned build-tool archive trades repository size for offline containe
 
 Full-scale runs may exceed the demo budget; reduced repeats are explicitly reported. Callable, floating-rate, defaulted bonds, long stubs and adjusted-date pricing remain unsupported. The 10,000-request benchmark repeats the demo universe.
 
-## 8. AI Assistance Audit Log
 
-OpenAI Codex assisted implementation and verification. Actual flaws included day-count-dependent regular coupons, month-end reference drift, stale peer ratings, self-conditioned drift scoring and a fixed drift threshold that failed at larger sample sizes. Diagnosis, fixes, regressions and remaining limits appear in docs/AI_AUDIT_NOTES.md. No invented measurements, test results or commit hashes are used.
