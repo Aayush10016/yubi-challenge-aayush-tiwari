@@ -1,9 +1,5 @@
 # Submission and freeze protocol
 
-Deadline supplied by the candidate: **6 December 2026, 17:00 IST** (11:30 UTC). The official PDF states Sunday, 17:00 IST but does not print a calendar date.
-
-The candidate also reports a Google Form submission channel. Its URL and field schema were not supplied. Do not invent a form link, coordinator identity or confirmation receipt.
-
 Submit the following through that form and to the assigned campus coordinator as required by the campus instructions:
 
 - Candidate: Aayush Tiwari
