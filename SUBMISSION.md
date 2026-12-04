@@ -2,48 +2,48 @@ Problem: 2 - Illiquid Asset Valuation & Uncertainty Calibration
 Candidate Name: Aayush Tiwari
 Institution & Roll: VIT | 23BCE11572
 GitHub Repository Link: https://github.com/Aayush10016/yubi-challenge-aayush-tiwari
-Target Commit Hash: Externally recorded at freeze; see docs/FREEZE_PROTOCOL.md.
-
-The authoritative full SHA accompanies the coordinator/form submission. Inserting a commit's own hash changes that commit; this disclosed header exception avoids falsely identifying an ancestor as the frozen submission.
+Target Commit Hash: Submitted separately on the campus submission form (SHA of final main commit)
 
 ## 1. Problem Definition
 
-Estimate clean prices for illiquid fixed-rate bullet bonds from information available at valuation time. Return interpretable intervals, reproducible evidence and explicit abstention when support is insufficient.
+Price illiquid fixed-rate bullet bonds using only facts observable at valuation time. Return clean-price point estimates alongside calibrated uncertainty intervals, reproducible integrity certificates, and explicit abstention when peer support, freshness, or regime stability breaks down.
 
 ## 2. Solution Approach with usecase
 
-Run make run, open the offline report, compare prices and intervals, and inspect calibration and certificates. Reviewers can supply validated historical CSV data. An optional dashboard changes alpha and evidence thresholds without retraining.
+Running `make run` builds the offline Docker image, simulates normal and stressed fixed-income universes, and generates `out/report.html` and JSON outputs. Users can also supply validated historical CSV inputs via `valuate --input <dir> --asof <UTC>` or query live `/valuations` and `/what-if` policies (adjusting `alpha`, peer, staleness, and OOD thresholds without retraining) through the optional Spring REST dashboard.
 
-Observed trades train models; separate chronological validation selects the default; later observations calibrate uncertainty. Hidden synthetic truth is reserved for evaluation. A detected shock requires representative recalibration.
+Observed historical trades train spread models; a strictly chronological validation frame selects the best model; a later frame calibrates conformal residuals; and synthetic latent truth is isolated exclusively in `eval` for benchmarking.
 
 ## 3. User Interface Design
 
-Self-contained HTML provides searchable valuations, SVG reliability/evidence plots, model comparisons, conditional coverage and timings. JSON retains machine-readable outputs. The optional Spring dashboard exposes live what-if requests and certificates.
+The batch pipeline produces a zero-dependency offline HTML report featuring searchable per-bond valuations, inline SVG reliability curves, coverage-vs-abstention and interval-width-vs-staleness plots, model comparison tables, conditional bucket coverage, and phase timings. Machine-readable outputs are written to `results.json`, `benchmarks.json`, `timings.json`, and `scaling.json`.
 
 ## 4. System Architecture & Technical Approach
 
-Six Java 17 Maven modules separate contracts, inference, simulation, evaluation, CLI and optional service. Default runtime uses only the JDK.
+Six Java 17 Maven modules (`core`, `engine`, `simulation`, `eval`, `cli`, `service`) keep the default valuation runtime pure JDK with zero third-party runtime dependencies.
 
-Immutable bitemporal snapshots verify event/knowledge clocks and integrity. Labels retain availability time; historical predictions reject future labels and curves. Schedules support six day counts, short first stubs and month-end anchoring. Double pricing is checked against DECIMAL128 and independent reference-date enumeration. Yield inversion combines Newton iteration and bisection.
+Immutable bitemporal snapshots filter both `eventTime` and `knowledgeTime`, resolve logical revisions deterministically, and compute SHA-256 snapshot digests. Backward-anchored schedules support six day-count conventions (`US_30_360`, `EURO_30_360`, `ACT_360`, `ACT_365F`, `ACT_ACT_ISDA`, `ACT_ACT_ICMA`), short first stubs, and EOM rules. Double pricing is checked against a `DECIMAL128` log/exp Taylor reference and independent daily date enumeration; yield inversion pairs Newton-Raphson with bisection.
 
-Profiled Nelson-Siegel curves supply matched-maturity yields. Hierarchical pooling, Cholesky ridge and bounded kNN predict transformed spreads. Expanding-window residuals fit difficulty. Mondrian finite-sample ranks calibrate normalized errors; exact monotone repricing maps spread intervals into price intervals.
+Profiled Nelson-Siegel curves supply matched-maturity government benchmarks. Hierarchical shrinkage, Cholesky ridge, and bounded kNN (capped at 4,000 candidates) predict `asinh(spread / 0.01)`. Expanding-window out-of-fold residuals fit a positive difficulty scale `sigma` using strictly earlier known labels. Normalized Mondrian finite-sample ranks (`ceil((n+1)(1-alpha))`) produce spread intervals mapped into exact price intervals `[P(curve+spreadHi), P(curve+spreadLo)]` without duration linearization.
 
 ## 5. Invariants/Concurrency/Edge Conditions
 
-Tests cover 10,000 randomized pricing cases, independent references, accrual bounds, inversion, future-data isolation, visible rating migrations, exact interval membership, nesting, canonical replay, thread ordering and concurrent state swaps. Atomic replacement prevents mixed model/calibration reads. Support, staleness, calibration and drift gates return ABSTAIN. Live HTTP tests cover health, valuations, what-if, certificates, null abstentions and invalid requests.
+Automated tests verify 10,000 randomized double/decimal pricing cases, independent Microsoft reference enumeration, accrual bounds across leap boundaries, future-event/knowledge/label/curve isolation, visible rating migrations, exact spread-to-price interval membership, alpha nesting, canonical field-delimiter safety, deterministic replay, thread-count invariance, and atomic `AtomicReference` state swaps.
 
-Drift scoring reconstructs features strictly before each trade. A likelihood CUSUM accounts for observation count; its false-alarm interpretation requires a conditional null not guaranteed by dependent panels. Adaptive alpha is diagnostic. Exchangeability, noisy labels, latent truth and selective acceptance limit coverage claims. Certificates establish integrity, not authenticated signatures.
+Support, staleness, calibration-count, regularized Mahalanobis OOD, and prequential residual likelihood CUSUM drift gates return `ABSTAIN` (`point = NaN`, JSON `null`). Integration tests verify `/health`, `/valuations`, `/what-if`, `/certificates`, null abstentions, 400/404 handling, and ArchUnit isolation of `engine` and `service` from `eval`/`simulation`.
 
 ## 6. Empirical Benchmarks
 
-On Intel i5-11300H, Docker/WSL2 Linux, Temurin 17.0.17 and four active processors, offline cold make run took 33 seconds with a pre-pulled base and no layer cache; pipeline time was 9.79 seconds. All 38 tests passed; Maven suite/build took 47.994 seconds. These audit-worktree measurements are retained under docs/audit-evidence.
+On an Intel i5-11300H (Windows 11 / Docker Desktop WSL2, Temurin 17.0.17+10, 4 CPUs), a cold no-cache `make run` completed in **33 seconds** (21s build + 12s runtime; 9.79s application pipeline).
 
-Across seeds 42–46, 180 bonds each, ridge averaged 6.94 bp spread MAE and 0.414 clean-price MAE. Raw normal coverage was 98.67% at nominal 90%, with 17.11% abstention. Stress raw coverage was zero and production abstained on every bond. These synthetic results provide no market guarantee. Single-valuation p95 was 28.09 microseconds; repeated 10,000-request batch p95 was 97.44 milliseconds.
+Across synthetic seeds 42–46 (180 bonds each), validation selected ridge, averaging **6.94 bp** spread MAE and **0.414** clean-price MAE. At nominal 90% coverage, normal raw price coverage was **98.67%** with **17.11%** abstention; under regime stress, raw coverage collapsed to **0%** and the CUSUM drift gate abstained on **100%** of bonds. Single-valuation p95 latency was **28.09 microseconds**; a 10,000-request batch p95 was **97.44 milliseconds** (`docs/BENCHMARKS.md`).
 
 ## 7. Trade-offs & 10x Scalability
 
-A checksum-pinned build-tool archive trades repository size for offline container reproducibility. Spring and test tooling stay outside the default path. Snapshot indexes and cached kNN vectors reduce repeated work. Matched seed-42 feature/fitting time rose from 0.507 to 2.439 seconds at 180/1,800 bonds. Comparable scans remain quadratic; range indexes and issuer aggregates are the next improvement.
+Bundling `.mvn/build-cache.tar.gz` (55.2 MB) trades repo size for guaranteed offline container builds without external cache assumptions, while keeping Spring and test libraries out of the batch JAR. Reusable snapshot indexes and cached kNN vectors avoid repeated ledger scans: matched seed-42 feature/fit time scaled from **0.507s** (180 bonds) to **2.439s** (1,800 bonds). Comparable scanning remains quadratic in universe size; rating-sector/maturity range indexes are the natural next optimization. Callable/floating/defaulted bonds, long stubs, and adjusted-date pricing remain out of scope.
 
-Full-scale runs may exceed the demo budget; reduced repeats are explicitly reported. Callable, floating-rate, defaulted bonds, long stubs and adjusted-date pricing remain unsupported. The 10,000-request benchmark repeats the demo universe.
+## 8. AI Assistance Audit Log
 
+Used an AI coding assistant selectively for Maven boilerplate, test scaffolding, and HTML report markup; all financial math, bitemporal snapshot rules, spread models, and conformal calibration were reviewed and verified directly.
 
+In an early draft of `Pricer.flows`, the AI helper multiplied the annual coupon directly by the day-count fraction instead of normalizing by the full reference coupon period, causing regular coupons to vary under `ACT` conventions. Par-bond checks across all six conventions caught the discrepancy; dividing by the reference-period fraction and coupon frequency fixed it, with regression tests added in `PricerTest` and `AuditIntegrityTest`.
